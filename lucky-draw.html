@@ -199,7 +199,7 @@ function takeHandoff(){let d;try{d=JSON.parse(localStorage.getItem('kgsDrawImpor
   if(!d||!Array.isArray(d.people)||!d.people.length)return 0;const have=new Map(S.people.map(p=>[p.id,p])),now=new Set(d.people.map(p=>p.id)),won=new Set(S.winners.filter(w=>!w.void).map(w=>w.id));
   S.people=S.people.filter(p=>!p.sys||now.has(p.id)||won.has(p.id));for(const p of d.people){if(!p||!p.id)continue;const o=have.get(p.id);if(o){o.name=String(p.name);o.group=String(p.group);o.sys=1;if(p.en)o.en=enKey(p.en);o.site=String(p.site||'')}else S.people.push({id:String(p.id),name:String(p.name),group:String(p.group),here:false,sys:1,...(p.en?{en:enKey(p.en)}:{}),site:String(p.site||'')})}
   /* people already chosen in HR Training arrive ticked; a tick changed here by hand is kept when the list is sent again */
-  if(d.picked){const tw=twins();for(const p of S.people){if(!now.has(p.id)||p.pk)continue;p.pk=1;const f=tw.get(p.id);p.here=!(f&&!now.has(f.id)&&(f.here||won.has(f.id)))}}
+  if(d.picked){const tw=twins(),pre=i=>String(i).replace(/[^A-Za-z].*$/,'').toUpperCase();for(const p of S.people){if(!now.has(p.id)||p.pk)continue;p.pk=1;const f=tw.get(p.id);p.here=!(f&&(!now.has(f.id)||pre(f.id)!==pre(p.id))&&(f.here||won.has(f.id)))}}
   save();return d.people.length}
 const HANDED=takeHandoff();
 /* ---------- import ---------- */

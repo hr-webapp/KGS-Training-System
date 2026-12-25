@@ -1457,7 +1457,7 @@ function renderShell(){
    <div class="navlbl">Menu</div>
    <nav class="nav">${navItems().map(([k,i])=>`<a data-act="go" data-arg="${k}" id="nav_${k}">${ic(i)}<span>${esc(t('nav_'+k))}</span></a>`).join('')}</nav>
    <div class="side-foot"><div class="me"><div class="avatar">${esc((S.me.FullName||S.me.Username||'?').trim().charAt(0).toUpperCase())}</div><div style="min-width:0"><b>${esc(S.me.FullName)}</b><small>${esc(t('r_'+S.me.Role))}</small></div></div>
-   <div class="footrow">${langSw()}<span title="UI 2026-11-04b">${t('version')} ${esc(S.version)} · UI 12-25f${sbMode()?' · SQL':''}</span></div></div></aside>
+   <div class="footrow">${langSw()}<span title="UI 2026-11-04b">${t('version')} ${esc(S.version)} · UI 12-25g${sbMode()?' · SQL':''}</span></div></div></aside>
    <div class="main"><div class="top"><button class="burger" data-act="toggleSide">${ic('menu',24)}</button><span class="pgic" id="pageIc"></span><div class="ttl"><h1 id="pageTitle"></h1><div class="sub" id="pageSub"></div></div>
    <button class="iconbtn" data-act="toggleSnd" id="sndBtn" title="${LX('ສຽງ','Sound')}">${ic(KFX.sound().on?'vol':'mute')}</button><button class="iconbtn" data-act="toggleTheme" title="Theme">${ic(S.theme==='light'?'moon':'sun')}</button><button class="btn" data-act="logout">${ic('out',16)}<span>${t('signOut')}</span></button></div>
    <div class="content" id="page"></div></div></div>`;
@@ -2280,7 +2280,7 @@ async function xlAll(){const fn='KGS_HR_All_Data_'+todayStr()+'.xlsx';
     {const r=raw('Settings');add(t('nav_settings'),r.h,r.rows);}
     {const r=raw('AuditLog');add(t('auditLog'),r.h,r.rows);}
     {const r=raw('DuplicateReview',['RawData']);add(t('xa_dup'),r.h,r.rows);}
-    const head=[[t('xa_title')],[companyName()],[t('xl_made'),fmtD(todayStr())+' '+new Date().toTimeString().slice(0,5)+' · '+(S.me?S.me.FullName||S.me.Username:'')],[t('version'),(S.version||'')+' · UI 12-25f'],[],
+    const head=[[t('xa_title')],[companyName()],[t('xl_made'),fmtD(todayStr())+' '+new Date().toTimeString().slice(0,5)+' · '+(S.me?S.me.FullName||S.me.Username:'')],[t('version'),(S.version||'')+' · UI 12-25g'],[],
       [t('xa_sheet'),t('xa_rows')],...toc,[],[t('xa_note1')],[t('xa_note2')],[t('xa_note3')]];
     const ws=XLSX.utils.aoa_to_sheet(head);ws['!cols']=[{wch:44},{wch:30}];XS.kv(ws);XLSX.utils.book_append_sheet(wb,ws,t('xa_toc').slice(0,31));
     wb.SheetNames.unshift(wb.SheetNames.pop());
@@ -4236,12 +4236,17 @@ Object.assign(H,dormActions(),billActions());
 const luckyParty=()=>S.acts.filter(a=>isParty(a)&&a.Status!=='Cancelled').sort((a,b)=>b.ActivityID.localeCompare(a.ActivityID))[0];
 function pageLucky(){
   const CE=curEmps(),byId=new Map(CE.map(e=>[e.EmployeeID,e])),f=S.f.lucky||(S.f.lucky={q:'',site:'',svc:'',div:'',pos:'',br:'',st:'',only:''});
+  /* cafe / car-wash staff have no job site in Job365: group them by service type; anyone else without one is listed too */
+  const SHOP=/coffee|car ?wash|ກາເຟ|ອັດສີດ/i,NOSITE=LX('ບໍ່ລະບຸສະຖານທີ່','No job site'),siteOf=e=>String(e.JobSite||'').trim()||(SHOP.test(e.ServiceType||'')?String(e.ServiceType).trim():NOSITE),val=(e,c)=>c==='JobSite'?siteOf(e):e[c];
+  /* same English full name under another kind of code (KGS / GS / CC) = probably one person with two codes */
+  const pre=i=>String(i).replace(/[^A-Za-z].*$/,'').toUpperCase(),dupOf=new Map(),nm=new Map();
+  CE.forEach(e=>{const k=String(e.NameEN||'').toLowerCase().replace(/[^a-z]/g,'');if(k.length<5)return;const o=nm.get(k);if(o&&pre(o)!==pre(e.EmployeeID)){dupOf.set(e.EmployeeID,o);if(!dupOf.has(o))dupOf.set(o,e.EmployeeID)}else if(!o)nm.set(k,e.EmployeeID)});
   let sel=new Set();try{sel=new Set(JSON.parse(localStorage.getItem('kgsDrawPick')||'[]').filter(i=>byId.has(i)))}catch(_){}
   const keep=()=>{try{localStorage.setItem('kgsDrawPick',JSON.stringify([...sel]))}catch(_){}};
   const all=k=>fl(k)+': '+t('all'),FS=[['lkSite','site','JobSite'],['lkDiv','div','Division'],['lkPos','pos','Position'],['lkSvc','svc','ServiceType'],['lkBr','br','Branch'],['lkSt','st','EmploymentStatus']];
-  const siteList=()=>{const picked={};sel.forEach(i=>{const k=nk(byId.get(i).JobSite);picked[k]=(picked[k]||0)+1});
-    const L=facet(CE.map(e=>e.JobSite)).map(([k,l])=>[k,(k==='KGS OFFICE'?LX('ຫ້ອງການໃຫຍ່ · ','Head office · '):'')+l+(picked[k]?' ✓'+picked[k]:'')]);
-    return opts([...L.filter(x=>x[0]==='KGS OFFICE'),...L.filter(x=>x[0]!=='KGS OFFICE')],f.site,all('JobSite'))};
+  const siteList=()=>{const picked={};sel.forEach(i=>{const k=nk(siteOf(byId.get(i)));picked[k]=(picked[k]||0)+1});
+    const L=facet(CE.map(siteOf)).map(([k,l])=>[k,(k==='KGS OFFICE'?LX('ຫ້ອງການໃຫຍ່ · ','Head office · '):'')+l+(picked[k]?' ✓'+picked[k]:'')]);
+    const rk=x=>x[0]==='KGS OFFICE'?0:SHOP.test(x[0])?1:x[0]===nk(NOSITE)?3:2;return opts([0,1,2,3].flatMap(n=>L.filter(x=>rk(x)===n)),f.site,all('JobSite'))};
   $('#page').innerHTML=`<div class="card" style="margin-bottom:12px"><div class="bar" style="margin:0"><div><b style="font-size:16px">🎁 ${LX('ຈັບສະຫຼາກງານລ້ຽງປີໃໝ່ 2027','New Year 2027 lucky draw')}</b>
     <div class="small muted">${LX('1. ເລືອກຄົນຕາມສະຖານທີ່ · 2. ສ້າງ QR ໃຫ້ສະແກນ · 3. ຈັບສະຫຼາກຈາກຄົນທີ່ສະແກນແລ້ວ','1. Choose people by job site · 2. Show the QR to scan · 3. Draw from those who scanned')}</div></div><span class="grow"></span>
     <span>${LX('ເລືອກແລ້ວ','Selected')} <b style="font-size:26px" id="luckyN">0</b> / ${CE.length} ${LX('ຄົນ','people')}</span>
@@ -4252,14 +4257,14 @@ function pageLucky(){
     <select class="in" id="lkOnly">${opts([['',LX('ສະແດງທຸກຄົນ','Show everyone')],['y',LX('ສະເພາະທີ່ເລືອກແລ້ວ','Selected only')],['n',LX('ສະເພາະທີ່ຍັງບໍ່ເລືອກ','Not selected only')]],f.only)}</select>
     <span class="grow"></span><button class="btn" id="lkClear">${LX('ລ້າງການເລືອກທັງໝົດ','Clear selection')}</button></div>
    <div class="tbl-wrap" style="max-height:60vh"><table class="tbl"><thead><tr><th style="width:44px"></th>${['EmployeeID','NameLA','NameEN','JobSite','ServiceType','Position'].map(k=>`<th>${fl(k)}</th>`).join('')}</tr></thead><tbody id="lkBody"></tbody></table></div>
-   <p class="small muted">${LX('ຮ້ານກາເຟ ແລະ ອັດສີດ ບໍ່ມີໃນລະບົບນີ້: ລາກໄຟລ໌ Job365 ໃສ່ໃນໜ້າຈັບສະຫຼາກ. ການເລືອກ ແລະ ຜົນຈັບສະຫຼາກເກັບໃນຄອມເຄື່ອງນີ້, ບໍ່ກະທົບຂໍ້ມູນ HR.','The cafe and car wash are not in this system: drag their Job365 files into the lucky draw page. Your selection and the results stay on this computer and do not touch HR data.')}</p>`;
-  const shown=()=>{const q=(f.q||'').toLowerCase().trim();return CE.filter(e=>(!q||[e.EmployeeID,e.NameEN,e.NameLA,e.Nickname].some(v=>String(v||'').toLowerCase().includes(q)))&&FS.every(([,k,c])=>!f[k]||nk(e[c])===f[k])&&(!f.only||sel.has(e.EmployeeID)===(f.only==='y')))};
+   <p class="small muted">${LX('ຄົນທີ່ບໍ່ມີໃນລະບົບນີ້ ໃຫ້ເພີ່ມໃນໜ້າຈັບສະຫຼາກ. ການເລືອກ ແລະ ຜົນຈັບສະຫຼາກເກັບໃນຄອມເຄື່ອງນີ້.','Add anyone who is not in this system on the lucky draw page. Your selection and the results stay on this computer.')}</p>`;
+  const shown=()=>{const q=(f.q||'').toLowerCase().trim();return CE.filter(e=>(!q||[e.EmployeeID,e.NameEN,e.NameLA,e.Nickname].some(v=>String(v||'').toLowerCase().includes(q)))&&FS.every(([,k,c])=>!f[k]||nk(val(e,c))===f[k])&&(!f.only||sel.has(e.EmployeeID)===(f.only==='y')))};
   const count=()=>{$('#luckyN').textContent=sel.size;$('#luckyOpen').disabled=!sel.size;$('#lkClear').disabled=!sel.size;$('#lkSite').innerHTML=siteList();
     const L=shown(),y=L.filter(e=>sel.has(e.EmployeeID)).length;$('#lkAll').textContent='✓ '+LX('ເລືອກທີ່ສະແດງ','Select shown')+' ('+(L.length-y)+')';$('#lkAll').disabled=y===L.length;$('#lkNone').textContent=LX('ເອົາອອກທີ່ສະແດງ','Unselect shown')+' ('+y+')';$('#lkNone').disabled=!y;party()};
-  const draw=()=>{$('#lkBody').innerHTML=shown().map(e=>`<tr class="click" data-id="${esc(e.EmployeeID)}"><td><input type="checkbox" style="width:18px;height:18px" aria-label="${esc(e.EmployeeID)}" ${sel.has(e.EmployeeID)?'checked':''}></td><td><b>${esc(e.EmployeeID)}</b></td><td>${esc(e.NameLA||'')}</td><td>${esc(e.NameEN||'')}</td><td>${esc(e.JobSite||'')}</td><td>${esc(e.ServiceType||'')}</td><td>${esc(e.Position||'')}</td></tr>`).join('')||`<tr><td colspan="7"><div class="empty">${t('noData')}</div></td></tr>`;count()};
+  const draw=()=>{$('#lkBody').innerHTML=shown().map(e=>`<tr class="click" data-id="${esc(e.EmployeeID)}"><td><input type="checkbox" style="width:18px;height:18px" aria-label="${esc(e.EmployeeID)}" ${sel.has(e.EmployeeID)?'checked':''}></td><td><b>${esc(e.EmployeeID)}</b></td><td>${esc(e.NameLA||'')}${dupOf.has(e.EmployeeID)?` <span class="badge b-dup">${LX('ຊື່ຊ້ຳກັບ','same name as')} ${esc(dupOf.get(e.EmployeeID))}</span>`:''}</td><td>${esc(e.NameEN||'')}</td><td>${esc(siteOf(e))}</td><td>${esc(e.ServiceType||'')}</td><td>${esc(e.Position||'')}</td></tr>`).join('')||`<tr><td colspan="7"><div class="empty">${t('noData')}</div></td></tr>`;count()};
   $('#lkBody').onclick=ev=>{const r=ev.target.closest('tr[data-id]');if(!r)return;const c=r.querySelector('input');if(ev.target!==c)c.checked=!c.checked;c.checked?sel.add(r.dataset.id):sel.delete(r.dataset.id);keep();f.only?draw():count()};
   $('#lkQ').oninput=()=>{f.q=$('#lkQ').value;draw()};FS.forEach(([i,k])=>$('#'+i).onchange=()=>{f[k]=$('#'+i).value;draw()});$('#lkOnly').onchange=()=>{f.only=$('#lkOnly').value;draw()};
-  $('#lkAll').onclick=()=>{shown().forEach(e=>sel.add(e.EmployeeID));keep();draw()};$('#lkNone').onclick=()=>{shown().forEach(e=>sel.delete(e.EmployeeID));keep();draw()};$('#lkClear').onclick=()=>{sel.clear();keep();draw()};
+  $('#lkAll').onclick=()=>{let sk=0;shown().forEach(e=>{const o=dupOf.get(e.EmployeeID);if(!sel.has(e.EmployeeID)&&o&&sel.has(o)){sk++;return}sel.add(e.EmployeeID)});keep();draw();if(sk)toast(LX('ບໍ່ໄດ້ເລືອກ '+sk+' ຄົນ ທີ່ຊື່ຊ້ຳກັບຄົນເລືອກແລ້ວ',sk+' not selected: same name as someone already selected'))};$('#lkNone').onclick=()=>{shown().forEach(e=>sel.delete(e.EmployeeID));keep();draw()};$('#lkClear').onclick=()=>{sel.clear();keep();draw()};
   const openDraw=ids=>{const L=[...ids].map(i=>byId.get(i)).filter(Boolean).map(e=>({id:e.EmployeeID,name:e.NameLA||e.NameEN||e.EmployeeID,en:e.NameEN||'',site:e.JobSite||'',group:e.ServiceType||e.Division||LX('ອື່ນໆ','Other')}));
     try{localStorage.setItem('kgsDrawImport',JSON.stringify({at:Date.now(),picked:1,people:L}))}catch(e){toast(LX('ບັນທຶກໃນເຄື່ອງນີ້ບໍ່ໄດ້','Cannot save on this computer'),'bad');return;}
     if(!window.open('lucky-draw.html','kgsLucky'))location.href='lucky-draw.html';};
@@ -4268,7 +4273,7 @@ function pageLucky(){
   const parts=()=>{const a=luckyParty();return a?S.partsByAct[a.ActivityID]||[]:[]};
   const party=()=>{const a=luckyParty(),box=$('#lkParty');if(!box)return;
     if(!a){if($('#lkMake')){$('#lkMake').disabled=!sel.size;$('#lkMakeN').textContent=sel.size;return}
-      box.innerHTML=`<div class="bar" style="margin:0"><b style="display:inline-flex;gap:8px;align-items:center">${ic('qr',18)} ${LX('ສະແກນ QR ເຂົ້າງານ','QR check-in')}</b><input class="in" id="lkTitle" style="min-width:240px" value="${esc(LX('ງານລ້ຽງປີໃໝ່ 2027','New Year party 2027'))}" aria-label="${fl('Title')}"><input class="in" id="lkDate" type="date" value="${todayStr()}" aria-label="${fl('StartDate')}"><span class="grow"></span><button class="btn pri" id="lkMake">${ic('qr',16)} ${LX('ສ້າງ QR ໃຫ້ຄົນທີ່ເລືອກ','Create the QR for the selected')} <span id="lkMakeN"></span></button></div>`;
+      box.innerHTML=`<div class="bar" style="margin:0"><b style="display:inline-flex;gap:8px;align-items:center">${ic('qr',18)} ${LX('ສະແກນ QR ເຂົ້າງານ','QR check-in')}</b><input class="in" id="lkTitle" style="min-width:240px" value="${esc('KGS New Year Party 2027')}" aria-label="${fl('Title')}"><input class="in" id="lkDate" type="date" value="${todayStr()}" aria-label="${fl('StartDate')}"><span class="grow"></span><button class="btn pri" id="lkMake">${ic('qr',16)} ${LX('ສ້າງ QR ໃຫ້ຄົນທີ່ເລືອກ','Create the QR for the selected')} <span id="lkMakeN"></span></button></div>`;
       $('#lkMake').onclick=make;party();return}
     const P=parts(),have=new Set(P.map(p=>p.EmployeeID)),add=[...sel].filter(i=>!have.has(i)),inn=P.filter(ciIn),out=P.filter(p=>p.WalkIn==='Yes'&&ciIn(p)).length;
     box.innerHTML=`<div class="bar" style="margin:0"><div><b style="display:inline-flex;gap:8px;align-items:center">${ic('qr',18)} ${esc(a.Title)}</b> ${a.CheckIn==='Open'?`<span class="badge b-Present">● ${t('ci_isOpen')}</span>`:''}<div class="small muted">${esc(a.ActivityID)} · ${fmtD(a.StartDate)} · ${LX('ໃນລາຍຊື່','On the list')} ${P.length-P.filter(p=>p.WalkIn==='Yes').length}${out?' · '+LX('ນອກລາຍຊື່ທີ່ສະແກນ','scanned, not on the list')+' '+out:''}</div></div><span class="grow"></span>
