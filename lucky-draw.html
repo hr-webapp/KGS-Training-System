@@ -109,6 +109,7 @@ body.tense #panel{animation:thump 1s ease-in-out infinite}
 .sm{font-size:14px;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.4);cursor:pointer}
 .ctl{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:15px;color:#d5e2fa}
 @media(max-height:720px){#stage{padding-top:58px;padding-bottom:10px}#panel{padding:24px 24px 12px}.mc{font-size:40px}.sbtn{margin-top:8px}.ctl{margin-top:8px}#name{font-size:clamp(28px,3.5vw,52px)}}
+@media(max-width:1400px){#santa{height:min(20vh,15vw)}}
 @media(max-width:900px){#stage{flex-direction:column}#wheelBox{width:min(86vw,56vh)}#panel{flex-basis:auto;width:94vw}#santa{height:15vh}}
 .hide{display:none!important}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;z-index:99}
@@ -706,12 +707,14 @@ const WHEEL=(()=>{
   const short=n=>{const s=n.split(/[:：]/)[0].trim();return s.length>14?s.slice(0,13)+'…':s};
   const slices=()=>{const a=[];prizeLeft().forEach((p,i)=>{const k=S.prizes.findIndex(q=>q.name===p.name);for(let j=0;j<p.left;j++)a.push({n:p.name,k,o:(j+.5)/p.left+i*1e-4})});return a.sort((p,q)=>p.o-q.o)};
   const PAL=[['#ffe58f','#d9931a','#4a1c00'],['#ff5a5f','#b50d22','#ffffff'],['#31b872','#0b6a3d','#ffffff']];
+  /* Safari on iPad misplaces right-aligned canvas text in Lao, so the width is taken from the page itself and the text is always drawn from its left edge */
+  const tw=(t,font)=>{const e=document.createElement('span');e.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre';e.style.font=font;e.textContent=t;document.body.appendChild(e);const w=e.getBoundingClientRect().width;e.remove();return w||1};
   function paint(){const z=size,r=z/2;face=document.createElement('canvas');face.width=face.height=z;const g=face.getContext('2d');g.translate(r,r);const R=r*.80,n=sl.length;
     if(!n){g.fillStyle='#7d0a18';g.beginPath();g.arc(0,0,R,0,TAU);g.fill();return}
     let cream=0;sl.forEach((s,i)=>{const a0=i/n*TAU-Math.PI/2,a1=(i+1)/n*TAU-Math.PI/2,last=s.k===S.prizes.length-1&&S.prizes.length>1,p=last?((cream++)%2?['#fff6e3','#f1cf97','#8c0d22']:['#ffffff','#f3e4d2','#8c0d22']):PAL[s.k%3];
       const G=g.createRadialGradient(0,0,R*.2,0,0,R);G.addColorStop(0,p[0]);G.addColorStop(1,p[1]);g.fillStyle=G;g.beginPath();g.moveTo(0,0);g.arc(0,0,R,a0,a1);g.closePath();g.fill();g.strokeStyle='rgba(150,95,20,.65)';g.lineWidth=r*.005;if(n>1)g.stroke();
-      const mid=(a0+a1)/2,fs=Math.min(R*.105,Math.sin(Math.min(Math.PI/2,TAU/n/2))*R*.62*1.35);g.save();g.rotate(mid);g.textBaseline='middle';g.textAlign='right';g.fillStyle=p[2];
-      const em=['🏆','🎁','🧧'][s.k];g.font=`bold ${fs*1.05}px "Times New Roman","Phetsarath OT","Noto Sans Lao",serif`;g.fillText((last?'':em?em+' ':'')+short(s.n),R*.95,0,R*.66);g.restore()});
+      const mid=(a0+a1)/2,fs=Math.min(R*.105,Math.sin(Math.min(Math.PI/2,TAU/n/2))*R*.62*1.35);g.save();g.rotate(mid);g.textBaseline='middle';g.textAlign='left';g.fillStyle=p[2];
+      const em=['🏆','🎁','🧧'][s.k];g.font=`bold ${fs*1.05}px "Times New Roman","Phetsarath OT","Noto Sans Lao",serif`;const tx=(last?'':em?em+' ':'')+short(s.n),w=tw(tx,g.font),q=Math.min(1,R*.66/w);g.translate(R*.95-w*q,0);g.scale(q,1);g.fillText(tx,0,0);g.restore()});
     const G=g.createRadialGradient(0,0,R*.75,0,0,R);G.addColorStop(0,'rgba(80,20,0,0)');G.addColorStop(1,'rgba(80,20,0,.35)');g.fillStyle=G;g.beginPath();g.arc(0,0,R,0,TAU);g.fill()}
   function draw(t){const z=size,r=z/2;if(!z)return;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,z,z);x.translate(r,r);
     x.save();x.shadowColor='rgba(30,0,5,.6)';x.shadowBlur=r*.05;x.shadowOffsetY=r*.02;x.fillStyle='#7a4a08';x.beginPath();x.arc(0,0,r*.92,0,TAU);x.fill();x.restore();
