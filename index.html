@@ -343,6 +343,32 @@ select option{background:var(--opt-bg);color:var(--ink)}
 @media print{.top,.nav{display:none!important}.tbl th{background:#eee!important;color:#000!important}.tbl tbody tr td{background:none!important}}
 /* ===== QR check-in + badges ===== */
 .ci-pub .ci-box{max-width:440px}
+/* ----- New Year party check-in (phone page + big screen) ----- */
+.ci-pub.party{background:radial-gradient(circle at 50% 0,#d4303d 0,#a5141f 45%,#5d0a14 100%);position:relative;overflow:hidden}
+.ci-pub.party .ci-box{background:#fffaf0;color:#3b1216;border:2px solid #e2b866;position:relative;z-index:1;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.ci-pub.party .muted,.ci-pub.party label{color:#7c5a4c}
+.ci-pub.party .ci-act{background:#fdeecb;border-color:#e2b866;color:#5d0a14;text-align:center}.ci-pub.party .ci-act b{font-size:19px}
+.ci-pub.party h2{text-align:center;color:#a5141f}
+.ci-pub.party .ci-in{background:#fff;color:#3b1216;border-color:#d9b36a}
+.ci-pub.party .btn{background:#fff;color:#5d0a14;border-color:#d9b36a}.ci-pub.party .btn.pri{background:linear-gradient(135deg,#1c7a4a,#0f5534);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(15,85,52,.35)}
+.ci-pub.party .err{color:#b3121f}
+.ci-pub.party .ci-who{background:#fff;color:#3b1216;border-color:#eed9a8}.ci-pub.party .ci-who .muted,.ci-pub.party .ci-box p{color:#7c5a4c}
+.ci-luck{background:#0f5534;color:#fff;border-radius:14px;padding:12px;margin-top:14px;font-weight:700}
+.p-snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}.p-snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.75;animation:pSnow linear infinite}
+@keyframes pSnow{to{transform:translate(24px,110vh)}}
+@media (prefers-reduced-motion:reduce){.p-snow i{animation:none;top:auto}}
+.ci-present.party{background:radial-gradient(circle at 60% 30%,#c62836 0,#8f111c 45%,#470811 100%)}
+.ci-present.party .p-snow,.ci-present.party .x-scene{z-index:0}.ci-present.party .p-snow{position:fixed}
+.ci-present.party{--pi:#fff8e8;--pm:#f2cdb4;--pg:rgba(60,5,12,.42);--pl:rgba(255,214,130,.35);--brand:#ffd98a}
+.ci-present.party::after{display:none}.ci-present.party .ci-orn,.ci-present.party .ci-ros{display:none}
+.ci-present.party .ci-pstep,.ci-present.party .ci-pr #ciPresentCd{color:#ffe3a1;opacity:1}
+.ci-present.party .ci-qrw{border-radius:26px;box-shadow:0 0 0 7px #e2b866,0 0 0 13px #14613c,0 22px 60px rgba(0,0,0,.45)}
+.x-scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:min(30vh,280px);pointer-events:none}.ci-present .x-scene{position:fixed}
+.x-lights{position:absolute;left:0;right:0;top:0;height:44px;pointer-events:none;z-index:1;overflow:hidden}.ci-present .x-lights{position:fixed}
+.x-lights svg{width:100%;height:44px;display:block}.x-lights circle{animation:xBlink 1.8s ease-in-out infinite alternate}.x-lights g:nth-of-type(2n) circle{animation-delay:-.9s}
+@keyframes xBlink{from{opacity:.45}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.x-lights circle{animation:none}}
+
 .ci-act{background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0 16px}
 .ci-in{width:100%;font-size:22px!important;padding:14px!important;text-align:center;letter-spacing:1px;text-transform:uppercase}
 .ci-btn{width:100%;justify-content:center;padding:13px!important;font-size:16px!important}
@@ -757,7 +783,7 @@ en:{
  hv_byAct:'By activity',hv_byEmp:'By employee',hv_detail:'Detail (all rows)',hv_attend:'Attendances',hv_people:'people',hv_hoursNote:'training hours attended',hv_rate:'Attendance rate',hv_invited:'Invited',hv_in:'Attended (incl. late)',hv_last:'Last attended',
  st_ACTIVE:'Working',st_PROBATION:'Probation',st_RESIGNED:'Resigned',st_TERMINATED:'Terminated',st_CONTRACT:'Contract ended',st_RETIRED:'Retired',st_INACTIVE:'Inactive',st_needEnd:'Please enter the End Date for an employee who has left.',st_formerHint:'→ moves to Former Employees (history is kept).',st_currentHint:'→ current employee.',
  mr_title:'Real-time copy to Google Sheet',mr_note:'Every change saved in the SQL database is copied to the Google Sheet within seconds. The Google Sheet becomes read-only (a live backup you can open any time).',mr_on:'On',mr_off:'Off',mr_pending:'{n} rows waiting to be sent',mr_last:'Last copied',mr_url:'Google Sheet Web app URL (…/exec)',mr_secret:'Secret key',mr_secretHelp:'From Apps Script: run mirrorSetup and copy the key from the log',mr_secretKeep:'Saved — leave empty to keep',mr_resync:'Copy everything again',mr_refresh:'Refresh status',mr_turnOn:'Turn on',mr_turnOff:'Turn off',mr_onQ:'Turn on the real-time copy? The Google Sheet will be overwritten with the SQL data and become read-only.',mr_offQ:'Turn off the real-time copy? The Google Sheet will stop updating.',mr_started:'Copying started',e_READ_ONLY_MIRROR:'This Google Sheet system is now a read-only copy. Press Ctrl+F5 to load the new system.',
- cat_label:'Group',cat_training:'Training',cat_meeting:'Meeting',es_title:'Summary since joining',es_attended:'attended / invited',es_hours:'Training hours',es_done:'Courses completed',es_cert:'Certificates',es_service:'Length of service',es_since:'since',yrs:'yr',mos:'mo',es_print:'Print report (A4)',es_printed:'Printed',es_docTitle:'Individual Training & Meeting Record',es_signHR:'Prepared by (HR)',es_signMgr:'Approved by',es_conf:'CONFIDENTIAL — personal data. For internal HR use only.',nav_former:'Former Employees',nav_external:'External Training',nav_lucky:'Lucky Draw',sub_lucky:'New Year party prize draw',sub_external:'Individual training outside the company, with certificates and expiry dates',sub_former:'Archive of employees who have left, with their training record',fm_note:'Employees who have left (resigned, terminated…). Their records are kept for reference and are not offered when adding participants.',fm_yearLeft:'Year left',
+ cat_label:'Group',cat_training:'Training',cat_party:'Party',cat_meeting:'Meeting',es_title:'Summary since joining',es_attended:'attended / invited',es_hours:'Training hours',es_done:'Courses completed',es_cert:'Certificates',es_service:'Length of service',es_since:'since',yrs:'yr',mos:'mo',es_print:'Print report (A4)',es_printed:'Printed',es_docTitle:'Individual Training & Meeting Record',es_signHR:'Prepared by (HR)',es_signMgr:'Approved by',es_conf:'CONFIDENTIAL — personal data. For internal HR use only.',nav_former:'Former Employees',nav_external:'External Training',nav_lucky:'Lucky Draw',sub_lucky:'New Year party prize draw',sub_external:'Individual training outside the company, with certificates and expiry dates',sub_former:'Archive of employees who have left, with their training record',fm_note:'Employees who have left (resigned, terminated…). Their records are kept for reference and are not offered when adding participants.',fm_yearLeft:'Year left',
  ad_org:'Organisation & logo',ad_users:'Users & roles',ad_security:'Security',ad_data:'Data & backup',
  ad_logo:'Company logo',ad_upload:'Upload logo',ad_logoRemove:'Remove logo',
  ad_logoHint:'PNG, JPG, WEBP or SVG, up to 5 MB. A square logo on a transparent or white background looks best. It is resized to 256 px automatically.',
@@ -879,7 +905,7 @@ lo:{
  hv_byAct:'ຕາມກິດຈະກຳ',hv_byEmp:'ຕາມພະນັກງານ',hv_detail:'ລາຍລະອຽດ (ທຸກແຖວ)',hv_attend:'ຄັ້ງທີ່ເຂົ້າຮ່ວມ',hv_people:'ຄົນ',hv_hoursNote:'ຊົ່ວໂມງຝຶກທີ່ເຂົ້າຮ່ວມ',hv_rate:'ອັດຕາເຂົ້າຮ່ວມ',hv_invited:'ເຊີນ',hv_in:'ເຂົ້າຮ່ວມ (ລວມຊ້າ)',hv_last:'ເຂົ້າຮ່ວມລ່າສຸດ',
  st_ACTIVE:'ກຳລັງເຮັດວຽກ',st_PROBATION:'ທົດລອງງານ',st_RESIGNED:'ລາອອກ',st_TERMINATED:'ເລີກຈ້າງ',st_CONTRACT:'ໝົດສັນຍາ',st_RETIRED:'ບຳນານ',st_INACTIVE:'ຢຸດວຽກ',st_needEnd:'ກະລຸນາໃສ່ ວັນສິ້ນສຸດ ສຳລັບພະນັກງານທີ່ອອກແລ້ວ.',st_formerHint:'→ ຈະຍ້າຍໄປ ພະນັກງານເກົ່າ (ປະຫວັດການຝຶກຍັງຢູ່).',st_currentHint:'→ ພະນັກງານປັດຈຸບັນ.',
  mr_title:'ສຳເນົາໄປ Google Sheet ແບບທັນທີ',mr_note:'ທຸກການບັນທຶກໃນຖານຂໍ້ມູນ SQL ຈະຖືກສຳເນົາໄປ Google Sheet ພາຍໃນບໍ່ເທົ່າໃດວິນາທີ. Google Sheet ຈະເປັນແບບອ່ານຢ່າງດຽວ (ເປັນສຳຮອງສົດ ເປີດເບິ່ງໄດ້ຕະຫຼອດ).',mr_on:'ເປີດຢູ່',mr_off:'ປິດ',mr_pending:'ລໍຖ້າສົ່ງ {n} ແຖວ',mr_last:'ສຳເນົາລ່າສຸດ',mr_url:'Web app URL ຂອງ Google Sheet (…/exec)',mr_secret:'ລະຫັດລັບ (Secret)',mr_secretHelp:'ຈາກ Apps Script: Run mirrorSetup ແລ້ວ copy ລະຫັດຈາກ Execution log',mr_secretKeep:'ບັນທຶກແລ້ວ — ປະວ່າງໄວ້ຖ້າບໍ່ປ່ຽນ',mr_resync:'ສຳເນົາທັງໝົດຄືນໃໝ່',mr_refresh:'ໂຫຼດສະຖານະຄືນ',mr_turnOn:'ເປີດໃຊ້',mr_turnOff:'ປິດ',mr_onQ:'ເປີດການສຳເນົາແບບທັນທີ? ຂໍ້ມູນໃນ Google Sheet ຈະຖືກແທນທີ່ດ້ວຍຂໍ້ມູນ SQL ແລະ ກາຍເປັນແບບອ່ານຢ່າງດຽວ.',mr_offQ:'ປິດການສຳເນົາ? Google Sheet ຈະບໍ່ອັບເດດອີກ.',mr_started:'ເລີ່ມສຳເນົາແລ້ວ',e_READ_ONLY_MIRROR:'ລະບົບ Google Sheet ນີ້ເປັນສຳເນົາແບບອ່ານຢ່າງດຽວແລ້ວ. ກົດ Ctrl+F5 ເພື່ອໂຫຼດລະບົບໃໝ່.',
- cat_label:'ກຸ່ມ',cat_training:'ຝຶກອົບຮົມ',cat_meeting:'ປະຊຸມ',es_title:'ສະຫຼຸບຕັ້ງແຕ່ເລີ່ມວຽກ',es_attended:'ເຂົ້າຮ່ວມ / ຖືກເຊີນ',es_hours:'ຊົ່ວໂມງຝຶກ',es_done:'ຫຼັກສູດສຳເລັດ',es_cert:'ໃບຢັ້ງຢືນ',es_service:'ອາຍຸງານ',es_since:'ຕັ້ງແຕ່',yrs:'ປີ',mos:'ເດືອນ',es_print:'ພິມລາຍງານ (A4)',es_printed:'ພິມວັນທີ',es_docTitle:'ລາຍງານການຝຶກອົບຮົມ ແລະ ການປະຊຸມ ລາຍບຸກຄົນ',es_signHR:'ຜູ້ສ້າງ (HR)',es_signMgr:'ຜູ້ອະນຸມັດ',es_conf:'ເອກະສານລັບ — ຂໍ້ມູນສ່ວນບຸກຄົນ. ໃຊ້ພາຍໃນ HR ເທົ່ານັ້ນ.',nav_former:'ພະນັກງານເກົ່າ',nav_external:'ຝຶກພາຍນອກ & ໃບຢັ້ງຢືນ',nav_lucky:'ຈັບສະຫຼາກປີໃໝ່',sub_lucky:'ຈັບສະຫຼາກ ແລະ ໝຸນລາງວັນ ງານລ້ຽງປີໃໝ່',sub_external:'ການຝຶກອົບຮົມພາຍນອກລາຍບຸກຄົນ ພ້ອມໃບຢັ້ງຢືນ ແລະ ວັນໝົດອາຍຸ',sub_former:'ຂໍ້ມູນພະນັກງານທີ່ອອກແລ້ວ ພ້ອມປະຫວັດການຝຶກ',fm_note:'ພະນັກງານທີ່ອອກແລ້ວ (ລາອອກ, ເລີກຈ້າງ…). ຂໍ້ມູນຖືກເກັບໄວ້ອ້າງອີງ ແລະ ບໍ່ສະແດງເວລາເພີ່ມຜູ້ເຂົ້າຮ່ວມ.',fm_yearLeft:'ປີທີ່ອອກ',
+ cat_label:'ກຸ່ມ',cat_training:'ຝຶກອົບຮົມ',cat_party:'ງານລ້ຽງ',cat_meeting:'ປະຊຸມ',es_title:'ສະຫຼຸບຕັ້ງແຕ່ເລີ່ມວຽກ',es_attended:'ເຂົ້າຮ່ວມ / ຖືກເຊີນ',es_hours:'ຊົ່ວໂມງຝຶກ',es_done:'ຫຼັກສູດສຳເລັດ',es_cert:'ໃບຢັ້ງຢືນ',es_service:'ອາຍຸງານ',es_since:'ຕັ້ງແຕ່',yrs:'ປີ',mos:'ເດືອນ',es_print:'ພິມລາຍງານ (A4)',es_printed:'ພິມວັນທີ',es_docTitle:'ລາຍງານການຝຶກອົບຮົມ ແລະ ການປະຊຸມ ລາຍບຸກຄົນ',es_signHR:'ຜູ້ສ້າງ (HR)',es_signMgr:'ຜູ້ອະນຸມັດ',es_conf:'ເອກະສານລັບ — ຂໍ້ມູນສ່ວນບຸກຄົນ. ໃຊ້ພາຍໃນ HR ເທົ່ານັ້ນ.',nav_former:'ພະນັກງານເກົ່າ',nav_external:'ຝຶກພາຍນອກ & ໃບຢັ້ງຢືນ',nav_lucky:'ຈັບສະຫຼາກປີໃໝ່',sub_lucky:'ຈັບສະຫຼາກ ແລະ ໝຸນລາງວັນ ງານລ້ຽງປີໃໝ່',sub_external:'ການຝຶກອົບຮົມພາຍນອກລາຍບຸກຄົນ ພ້ອມໃບຢັ້ງຢືນ ແລະ ວັນໝົດອາຍຸ',sub_former:'ຂໍ້ມູນພະນັກງານທີ່ອອກແລ້ວ ພ້ອມປະຫວັດການຝຶກ',fm_note:'ພະນັກງານທີ່ອອກແລ້ວ (ລາອອກ, ເລີກຈ້າງ…). ຂໍ້ມູນຖືກເກັບໄວ້ອ້າງອີງ ແລະ ບໍ່ສະແດງເວລາເພີ່ມຜູ້ເຂົ້າຮ່ວມ.',fm_yearLeft:'ປີທີ່ອອກ',
  ad_org:'ອົງກອນ & ໂລໂກ້',ad_users:'ຜູ້ໃຊ້ & ສິດ',ad_security:'ຄວາມປອດໄພ',ad_data:'ຂໍ້ມູນ & ສຳຮອງ',
  ad_logo:'ໂລໂກ້ບໍລິສັດ',ad_upload:'ອັບໂຫຼດໂລໂກ້',ad_logoRemove:'ລຶບໂລໂກ້',
  ad_logoHint:'PNG, JPG, WEBP ຫຼື SVG, ບໍ່ເກີນ 5 MB. ໂລໂກ້ຮູບສີ່ຫຼ່ຽມຈະຕຸລັດ ພື້ນໂປ່ງໃສ ຫຼື ພື້ນຂາວ ຈະງາມທີ່ສຸດ. ລະບົບຫຍໍ້ເປັນ 256 px ໃຫ້ເອງ.',
@@ -964,12 +990,13 @@ const FL = { // field labels
 const VL = { lo:{ 'Certification':'ໃບຢັ້ງຢືນ / ສອບເສັງ','Licence':'ໃບອະນຸຍາດ','Study tour':'ທັດສະນະສຶກສາ','Passed':'ຜ່ານ','Failed':'ບໍ່ຜ່ານ','Attended':'ເຂົ້າຮ່ວມ','Company':'ບໍລິສັດ','Employee':'ພະນັກງານ','Sponsor':'ຜູ້ສະໜັບສະໜູນ','Training':'ຝຶກອົບຮົມ','Planning':'ກຳລັງວາງແຜນ','Planned':'ວາງແຜນແລ້ວ','In Progress':'ກຳລັງດຳເນີນ','Completed':'ສຳເລັດ','Not Completed':'ບໍ່ສຳເລັດ',
  'Cancelled':'ຍົກເລີກ','Postponed':'ເລື່ອນ','Present':'ມາ','Absent':'ຂາດ','Late':'ມາຊ້າ','Excused':'ລາ','Not Applicable':'ບໍ່ກ່ຽວຂ້ອງ','Pending':'ລໍຖ້າ','Issued':'ອອກແລ້ວ',
  'Internal Training':'ຝຶກອົບຮົມພາຍໃນ','External Training':'ຝຶກອົບຮົມພາຍນອກ','Meeting':'ປະຊຸມ','Workshop':'ກອງປະຊຸມປະຕິບັດ','Seminar':'ສຳມະນາ',
- 'Orientation':'ປະຖົມນິເທດ','Safety Training':'ຝຶກຄວາມປອດໄພ','Other':'ອື່ນໆ','Internal Meeting Room':'ຫ້ອງປະຊຸມພາຍໃນ','Training Room':'ຫ້ອງຝຶກອົບຮົມ',
+ 'Party':'ງານລ້ຽງ','Orientation':'ປະຖົມນິເທດ','Safety Training':'ຝຶກຄວາມປອດໄພ','Other':'ອື່ນໆ','Internal Meeting Room':'ຫ້ອງປະຊຸມພາຍໃນ','Training Room':'ຫ້ອງຝຶກອົບຮົມ',
  'Company Office':'ຫ້ອງການບໍລິສັດ','External Venue':'ສະຖານທີ່ພາຍນອກ','Online':'ອອນລາຍ','Yes':'ແມ່ນ','No':'ບໍ່' } };
 
 /* ================= constants ================= */
 /* two big groups asked by management: meetings vs training (every non-meeting type counts as training) */
-const actCat=a=>(a&&a.Type)==='Meeting'?'meeting':'training';
+const isParty=a=>(a&&a.Type)==='Party';
+const actCat=a=>isParty(a)?'party':(a&&a.Type)==='Meeting'?'meeting':'training';
 const catBadge=c=>`<span class="badge ${c==='meeting'?'b-meet':'b-train'}">${t('cat_'+c)}</span>`;
 const ACT_TYPES=['Internal Training','External Training','Meeting','Workshop','Seminar','Orientation','Safety Training','Other'];
 const LOCATIONS=['Internal Meeting Room','Training Room','Company Office','External Venue','Online','Other'];
@@ -1430,7 +1457,7 @@ function renderShell(){
    <div class="navlbl">Menu</div>
    <nav class="nav">${navItems().map(([k,i])=>`<a data-act="go" data-arg="${k}" id="nav_${k}">${ic(i)}<span>${esc(t('nav_'+k))}</span></a>`).join('')}</nav>
    <div class="side-foot"><div class="me"><div class="avatar">${esc((S.me.FullName||S.me.Username||'?').trim().charAt(0).toUpperCase())}</div><div style="min-width:0"><b>${esc(S.me.FullName)}</b><small>${esc(t('r_'+S.me.Role))}</small></div></div>
-   <div class="footrow">${langSw()}<span title="UI 2026-11-04b">${t('version')} ${esc(S.version)} · UI 12-25b${sbMode()?' · SQL':''}</span></div></div></aside>
+   <div class="footrow">${langSw()}<span title="UI 2026-11-04b">${t('version')} ${esc(S.version)} · UI 12-25f${sbMode()?' · SQL':''}</span></div></div></aside>
    <div class="main"><div class="top"><button class="burger" data-act="toggleSide">${ic('menu',24)}</button><span class="pgic" id="pageIc"></span><div class="ttl"><h1 id="pageTitle"></h1><div class="sub" id="pageSub"></div></div>
    <button class="iconbtn" data-act="toggleSnd" id="sndBtn" title="${LX('ສຽງ','Sound')}">${ic(KFX.sound().on?'vol':'mute')}</button><button class="iconbtn" data-act="toggleTheme" title="Theme">${ic(S.theme==='light'?'moon':'sun')}</button><button class="btn" data-act="logout">${ic('out',16)}<span>${t('signOut')}</span></button></div>
    <div class="content" id="page"></div></div></div>`;
@@ -1460,7 +1487,7 @@ function dashFilter(){return S.f.dash||(S.f.dash={from:'',to:'',dept:'',year:''}
 const MSHORT={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],lo:['ມ.ກ','ກ.ພ','ມ.ນ','ມ.ສ','ພ.ພ','ມິ.ຖ','ກ.ລ','ສ.ຫ','ກ.ຍ','ຕ.ລ','ພ.ຈ','ທ.ວ']};
 function dashYears(){const y=new Date().getFullYear();return [...new Set([y,dashYear(),...S.acts.map(a=>Number(String(a.StartDate).slice(0,4))).filter(n=>n>2000)])].sort((a,b)=>b-a);}
 function dashYear(){const f=dashFilter();return Number(f.year)||new Date().getFullYear();}
-function actsFiltered(f){return S.acts.filter(a=>(!f.from||(a.EndDate||a.StartDate)>=f.from)&&(!f.to||a.StartDate<=f.to)&&(!f.dept||nk(a.Department)===f.dept));}
+function actsFiltered(f){return S.acts.filter(a=>!isParty(a)&&(!f.from||(a.EndDate||a.StartDate)>=f.from)&&(!f.to||a.StartDate<=f.to)&&(!f.dept||nk(a.Department)===f.dept));}
 function pageDashboard(){
   const f=dashFilter();
   $('#page').innerHTML=`<div class="bar no-print"><label class="small muted">${t('dateFrom')}</label><input type="date" class="in" id="dFrom" value="${f.from}">
@@ -1545,7 +1572,7 @@ function scopeEmps(s){return s==='all'?S.emps:s==='former'?S.emps.filter(e=>!isC
 function empCols(){return[{k:'EmployeeID',l:fl('EmployeeID'),r:e=>`<div class="idcell"><span class="av" style="--c:${avc(e.EmployeeID)}">${S.photos&&S.photos[e.EmployeeID]?`<img src="${esc(S.photos[e.EmployeeID])}" alt="">`:esc(initials(e))}</span><b>${esc(e.EmployeeID)}</b></div>`,x:e=>e.EmployeeID},{k:'NameEN',l:fl('NameEN')},{k:'NameLA',l:fl('NameLA')},{k:'Position',l:fl('Position')},
   {k:'ServiceType',l:fl('ServiceType')},{k:'JobSite',l:fl('JobSite')},{k:'Branch',l:fl('Branch')},{k:'EmploymentStatus',l:fl('EmploymentStatus')},{k:'Active',l:t('activeState'),r:e=>actBadge(e)}];}
 function historyRows(filter){
-  return S.parts.filter(filter||(()=>true)).map(p=>{const a=actById(p.ActivityID)||{},e=empById(p.EmployeeID)||{};
+  return S.parts.filter(p=>!isParty(actById(p.ActivityID))&&(!filter||filter(p))).map(p=>{const a=actById(p.ActivityID)||{},e=empById(p.EmployeeID)||{};
     return{...p,Name:empName(e),NameLA:e.NameLA||'',Division:e.Division||'',Title:a.Title||p.ActivityID,Type:a.Type||'',Cat:actCat(a),Topic:a.Topic||'',Trainer:a.Trainer||'',
       StartDate:a.StartDate||'',EndDate:a.EndDate||'',DurationDays:a.DurationDays||'',DurationHours:a.DurationHours||'',ActStatus:a.Status||'',ActDept:a.Department||''};});
 }
@@ -2253,7 +2280,7 @@ async function xlAll(){const fn='KGS_HR_All_Data_'+todayStr()+'.xlsx';
     {const r=raw('Settings');add(t('nav_settings'),r.h,r.rows);}
     {const r=raw('AuditLog');add(t('auditLog'),r.h,r.rows);}
     {const r=raw('DuplicateReview',['RawData']);add(t('xa_dup'),r.h,r.rows);}
-    const head=[[t('xa_title')],[companyName()],[t('xl_made'),fmtD(todayStr())+' '+new Date().toTimeString().slice(0,5)+' · '+(S.me?S.me.FullName||S.me.Username:'')],[t('version'),(S.version||'')+' · UI 12-25b'],[],
+    const head=[[t('xa_title')],[companyName()],[t('xl_made'),fmtD(todayStr())+' '+new Date().toTimeString().slice(0,5)+' · '+(S.me?S.me.FullName||S.me.Username:'')],[t('version'),(S.version||'')+' · UI 12-25f'],[],
       [t('xa_sheet'),t('xa_rows')],...toc,[],[t('xa_note1')],[t('xa_note2')],[t('xa_note3')]];
     const ws=XLSX.utils.aoa_to_sheet(head);ws['!cols']=[{wch:44},{wch:30}];XS.kv(ws);XLSX.utils.book_append_sheet(wb,ws,t('xa_toc').slice(0,31));
     wb.SheetNames.unshift(wb.SheetNames.pop());
@@ -2266,7 +2293,7 @@ function repAnalysisData(){const f=S.f.rep;
   return hvData({f:{from:f.from,to:f.to,div:'',xy:f.xy},rows:historyRows(p=>{const a=actById(p.ActivityID);return a&&ok(a);})});}
 function buildReport(){
   const f=S.f.rep;
-  const acts=S.acts.filter(a=>(!f.from||(a.EndDate||a.StartDate)>=f.from)&&(!f.to||a.StartDate<=f.to)&&(!f.dept||nk(a.Department)===f.dept)&&(!f.type||a.Type===f.type)&&(!f.st||a.Status===f.st));
+  const acts=S.acts.filter(a=>!isParty(a)&&(!f.from||(a.EndDate||a.StartDate)>=f.from)&&(!f.to||a.StartDate<=f.to)&&(!f.dept||nk(a.Department)===f.dept)&&(!f.type||a.Type===f.type)&&(!f.st||a.Status===f.st));
   const ids=new Set(acts.map(a=>a.ActivityID));const live=acts.filter(a=>a.Status!=='Cancelled');
   const P=a=>S.partsByAct[a.ActivityID]||[];
   const grp=(key)=>{const g={};live.forEach(a=>{const k=key(a)||'—';(g[k]=g[k]||[]).push(a);});return Object.keys(g).sort().map(k=>({k,acts:g[k],n:g[k].length,parts:g[k].reduce((s,a)=>s+P(a).length,0),hours:g[k].reduce((s,a)=>s+num(a.DurationHours),0),days:g[k].reduce((s,a)=>s+num(a.DurationDays),0),cost:g[k].reduce((s,a)=>s+num(a.Cost),0),budget:g[k].reduce((s,a)=>s+num(a.Budget),0)}));};
@@ -2744,13 +2771,20 @@ async function renderCheckinPublic(P){
   catch(e){S.ci.step='err';S.ci.err=errText(e);}
   ciPub();
 }
+const snowHTML=n=>'<div class="p-snow" aria-hidden="true">'+Array.from({length:n},(_,i)=>{const z=3+i*7%6;return `<i style="left:${i*61%100}%;width:${z}px;height:${z}px;animation-duration:${7+i*5%8}s;animation-delay:-${i*3%13}s"></i>`}).join('')+'</div>';
+/* string of lights along the top, snowy hills with decorated trees along the bottom */
+const xmasHTML=al=>{const col=['#ffd24a','#4be08a','#ff6b6b','#6cc4ff'];let L='',n=0;
+  for(let i=0;i<8;i++){const x=i*200;L+=`<path d="M${x} 6 Q${x+100} 42 ${x+200} 6" fill="none" stroke="#0c3d26" stroke-width="3"/><g>`;for(const q of[.15,.38,.62,.85]){const y=6*(1-q)*(1-q)+84*q*(1-q)+6*q*q;L+=`<circle cx="${x+200*q}" cy="${y+6}" r="6" fill="${col[n++%4]}"/>`}L+='</g>'}
+  const tree=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-7" y="-12" width="14" height="16" fill="#5b3420"/><path d="M0 -150 L34 -96 H18 L48 -52 H26 L60 -10 H-60 L-26 -52 H-48 L-18 -96 H-34Z" fill="#14613c"/><path d="M0 -150 L18 -121 Q8 -114 0 -122 Q-9 -114 -18 -121Z M-48 -52 L-39 -65 Q-20 -54 0 -64 Q22 -54 39 -65 L48 -52 Q24 -44 0 -52 Q-24 -44 -48 -52Z" fill="#fff"/><path d="M0 -168 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1z" fill="#ffd24a"/><circle cx="-14" cy="-84" r="5" fill="#e33b47"/><circle cx="13" cy="-76" r="5" fill="#ffd24a"/><circle cx="-26" cy="-26" r="6" fill="#ffd24a"/><circle cx="4" cy="-32" r="6" fill="#e33b47"/><circle cx="32" cy="-22" r="6" fill="#6cc4ff"/></g>`;
+  const gift=(x,y,c,r)=>`<g transform="translate(${x} ${y})"><rect x="-22" y="-34" width="44" height="34" rx="3" fill="${c}"/><rect x="-25" y="-42" width="50" height="11" rx="3" fill="${c}"/><rect x="-4" y="-42" width="8" height="42" fill="${r}"/><path d="M0 -42 C-20 -62 -24 -40 0 -42 C20 -62 24 -40 0 -42Z" fill="none" stroke="${r}" stroke-width="5"/></g>`;
+  return `<div class="x-lights" aria-hidden="true"><svg viewBox="0 0 1600 44" preserveAspectRatio="xMidYMin slice">${L}</svg></div><svg class="x-scene" aria-hidden="true" viewBox="0 0 1440 280" preserveAspectRatio="${al||'xMidYMax'} slice"><path d="M0 190 Q260 120 560 180 T1080 165 T1440 185 V280 H0Z" fill="#f3d9d6" opacity=".55"/>${tree(90,232,1.15)}${tree(215,240,.8)}${tree(1350,232,1.15)}${tree(1225,240,.8)}${tree(500,236,.6)}<path d="M0 222 Q340 186 720 226 T1440 216 V280 H0Z" fill="#fff"/>${gift(300,250,'#1c7a4a','#ffd24a')}${gift(650,256,'#c62836','#fff')}${gift(790,256,'#1c7a4a','#ffd24a')}${gift(1130,250,'#c62836','#ffd24a')}</svg>`};
 function ciPub(){
-  const C=S.ci,o=C.org||{},a=C.act;
+  const C=S.ci,o=C.org||{},a=C.act,PT=isParty(a);
   const logo=o.logo?`<img class="logoimg" src="${esc(o.logo)}" style="width:44px;height:44px" alt="">`:`<div class="logo" style="width:44px;height:44px">KGS</div>`;
   let body='';
   if(C.step==='load')body=`<div style="padding:30px;display:flex;justify-content:center"><div class="spin"></div></div>`;
   else if(C.step==='err')body=`<div class="ci-res bad"><div class="ci-big">!</div><b>${esc(C.err)}</b><p>${t('ci_rescan')}</p></div>`;
-  else if(C.step==='id')body=`<div class="fld"><label>${t('ci_enterId')}</label><input class="in ci-in" id="ciId" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KGS0000" value="${esc(C.typed||'')}"></div>
+  else if(C.step==='id')body=`<div class="fld"><label>${t('ci_enterId')}</label><input class="in ci-in" id="ciId" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KGS0000" value="${esc(C.typed||'')}"></div>${PT?`<p class="small muted" style="margin:8px 0 0">${LX('ບໍ່ມີລະຫັດ ຫຼື ບໍ່ພົບລະຫັດ: ແຈ້ງໂຕະລົງທະບຽນ ໃຫ້ເພີ່ມຊື່','No ID, or ID not found: tell the registration desk and they will add your name')}</p>`:''}
     <div id="ciErr" class="err small" style="min-height:18px;margin:6px 0">${esc(C.err||'')}</div>
     <button class="btn pri ci-btn" id="ciNext">${t('next')}</button>
     ${C.used?`<p class="small muted" style="text-align:center;margin:12px 0 0">${t('ci_usedN').replace('{n}',C.used).replace('{m}',C.max)}</p>`:''}`;
@@ -2763,12 +2797,12 @@ function ciPub(){
       <button class="btn pri ci-btn" id="ciYes">${ic('check',18)} ${t('ci_yes')}</button><button class="btn ci-btn" id="ciBack" style="margin-top:8px">${t('ci_no')}</button>`}`;}
   else if(C.step==='done'){const r=C.res;const left=C.max-C.used;
     body=`<div class="ci-res ok"><div class="ci-big">✓</div><div class="ci-name">${esc(r.name)}</div>
-      <p>${r.already?t('ci_already').replace('{t}',hhmm(r.at)):t('ci_done').replace('{t}',hhmm(r.at))}</p>${badge(r.attendance)}
-      ${r.walkIn?`<p class="small muted" style="margin-top:10px">${t('ci_walkIn')}</p>`:''}</div>
+      <p>${r.already?t('ci_already').replace('{t}',hhmm(r.at)):t('ci_done').replace('{t}',hhmm(r.at))}</p>${PT?`<div class="ci-luck">🎁 ${LX('ທ່ານມີສິດຈັບສະຫຼາກແລ້ວ. ຂໍໃຫ້ໂຊກດີ!','You are in the lucky draw. Good luck!')}</div>`:badge(r.attendance)}
+      ${r.walkIn&&!PT?`<p class="small muted" style="margin-top:10px">${t('ci_walkIn')}</p>`:''}</div>
       ${left>0?`<button class="btn ci-btn" id="ciAgain" style="margin-top:16px">${t('ci_another').replace('{n}',left)}</button>`:`<p class="small muted" style="text-align:center">${t('ci_limitReached')}</p>`}`;}
-  $('#root').innerHTML=`<div class="login ci-pub"><div class="box ci-box">
+  $('#root').innerHTML=`<div class="login ci-pub${PT?' party':''}">${PT?snowHTML(26)+xmasHTML(innerWidth<700?'xMinYMax':''):''}<div class="box ci-box">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="display:flex;gap:10px;align-items:center;min-width:0">${logo}<div style="min-width:0"><b>${esc(o.sysName||'KGS · HR Training')}</b><div class="small muted">${esc((S.lang==='lo'?o.companyLA:o.companyEN)||'')}</div></div></div>${langSw()}</div>
-    <h2 style="margin:18px 0 4px">${t('ci_title')}</h2>
+    <h2 style="margin:18px 0 4px">${PT?'🎄 '+LX('ລົງທະບຽນເຂົ້າງານລ້ຽງ','Party check-in')+' 🎁':t('ci_title')}</h2>
     ${a?`<div class="ci-act"><b>${esc(a.Title)}</b><div class="small">${actWhen(a)}</div>${a.Location?`<div class="small muted">${esc(tv(a.Location))}</div>`:''}</div>`:''}
     ${body}</div></div>`;
   const inp=$('#ciId');if(inp){inp.focus();inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();ciLookup();}});}
@@ -2813,10 +2847,10 @@ function ciBody(){
   const G=S.ci2,a=actById(G.actId),el=$('#ciBody');if(!el)return;
   if(!a){el.innerHTML=`<div class="card muted">${t('ci_noAct')}</div>`;return;}
   const open=a.CheckIn==='Open',c=ciCounts(a);
-  el.innerHTML=`<div class="card ci-head"><div style="flex:1;min-width:220px"><div class="ci-ttl">${esc(a.Title)} ${badge(a.Status)}</div><div class="small muted">${esc(a.ActivityID)} · ${actWhen(a)}${a.Location?' · '+esc(tv(a.Location)):''} · ${t('ci_lateRule').replace('{n}',a.LateMin||10)}</div></div>
-     ${open?`<span class="badge b-Present ci-live">● ${t('ci_isOpen')}</span><button class="btn danger" data-act="ciOpen" data-arg="0">${t('ci_close')}</button>`:`<button class="btn pri" data-act="ciOpen" data-arg="1">${ic('qr',16)} ${t('ci_open')}</button>`}</div>
+  el.innerHTML=`<div class="card ci-head"><div style="flex:1;min-width:220px"><div class="ci-ttl">${esc(a.Title)} ${badge(a.Status)}</div><div class="small muted">${esc(a.ActivityID)} · ${actWhen(a)}${a.Location?' · '+esc(tv(a.Location)):''}${isParty(a)?'':' · '+t('ci_lateRule').replace('{n}',a.LateMin||10)}</div></div>
+     ${open?`<span class="badge b-Present ci-live">● ${t('ci_isOpen')}</span><button class="btn danger" data-act="ciOpen" data-arg="0">${t('ci_close')}</button>`:`<button class="btn pri" data-act="ciOpen" data-arg="1">${ic('qr',16)} ${t('ci_open')}</button>`}${isParty(a)?`<button class="btn" onclick="go('lucky')">${ic('gift',16)} ${LX('ໄປຈັບສະຫຼາກ','To the lucky draw')}</button>`:''}</div>
    <div class="grid ci-grid" style="margin-top:16px">
-    <div class="card ci-qrcard"><h3>${t('ci_qrTitle')}</h3>
+    <div class="card ci-qrcard"><h3>${isParty(a)?LX('QR ງານລ້ຽງ','Party QR'):t('ci_qrTitle')}</h3>
       ${open?`<div class="ci-qrbox"><img id="ciQrImg" alt="QR"><div class="small muted" id="ciCd">…</div></div>
         <p class="small" style="text-align:center;margin:8px 0 12px">${t('ci_qrHelp')}</p>
         <div class="bar" style="justify-content:center;margin:0"><button class="btn pri" data-act="ciPresent">${ic('expand',16)} ${t('ci_present')}</button><button class="btn" data-act="ciCopy">${ic('copy',15)} ${t('ci_copy')}</button><button class="btn" data-act="ciTry">${ic('link',15)} ${t('ci_try')}</button></div>`
@@ -2871,9 +2905,9 @@ function ciLast(kind,r){const el=$('#ciLast');if(!el)return;
   el.innerHTML=`<div class="ci-last ${kind}">${kind==='bad'?`<b>${esc(r.code)}</b> — ${esc(r.msg)}`:`<b>${esc(r.name)}</b> · ${esc(r.EmployeeID)} — ${kind==='warn'?t('ci_already').replace('{t}',hhmm(r.at)):t('ci_done').replace('{t}',hhmm(r.at))} ${badge(r.attendance)}${r.walkIn?` <span class="badge b-dup">${t('ci_walkTag')}</span>`:''}`}</div>`;}
 function ciPresent(){
   const G=S.ci2,a=actById(G.actId);if(!a)return;const c=ciCounts(a);
-  const d=document.createElement('div');d.id='ciPresent';d.className='ci-present';
+  const d=document.createElement('div');d.id='ciPresent';d.className='ci-present'+(isParty(a)?' party':'');
   if(G.sound===undefined)G.sound=true;audioCtx();
-  d.innerHTML=`<div class="ci-orn" aria-hidden="true"><div class="oc bl">${ornCorner('ornC1')}</div><div class="oc br">${ornCorner('ornC2')}</div><div class="oc tl">${ornCorner('ornC3')}</div><div class="oc tr">${ornCorner('ornC4')}</div><div class="ob top" style="background-image:${ornBand()}"></div><div class="ob bot" style="background-image:${ornBand()}"></div></div><div class="ci-top">${logoHTML(46)}<div class="who"><b>${esc(companyName()||'KGS')}</b><small>${esc(cfg('sysName'))}</small></div><div class="ci-clock" id="ciClock"></div></div><button class="btn ci-snd" data-act="ciSound" title="${t('ci_sound')}">${G.sound?'🔔':'🔕'}</button><button class="btn ci-x" data-act="ciPresentClose">✕</button>
+  d.innerHTML=`${isParty(a)?snowHTML(40)+xmasHTML():''}<div class="ci-orn" aria-hidden="true"><div class="oc bl">${ornCorner('ornC1')}</div><div class="oc br">${ornCorner('ornC2')}</div><div class="oc tl">${ornCorner('ornC3')}</div><div class="oc tr">${ornCorner('ornC4')}</div><div class="ob top" style="background-image:${ornBand()}"></div><div class="ob bot" style="background-image:${ornBand()}"></div></div><div class="ci-top">${logoHTML(46)}<div class="who"><b>${esc(companyName()||'KGS')}</b><small>${esc(cfg('sysName'))}</small></div><div class="ci-clock" id="ciClock"></div></div><button class="btn ci-snd" data-act="ciSound" title="${t('ci_sound')}">${G.sound?'🔔':'🔕'}</button><button class="btn ci-x" data-act="ciPresentClose">✕</button>
    <div class="ci-pl"><div class="ci-pinfo"><div>${ic('cal',20)}<span>${fmtD(a.StartDate)}${a.EndDate&&a.EndDate!==a.StartDate?' – '+fmtD(a.EndDate):''}</span></div>${a.StartTime?`<div>${ic('clock',20)}<span>${esc(a.StartTime)}${a.EndTime?' – '+esc(a.EndTime):''}</span></div>`:''}${a.Location?`<div>${ic('building',20)}<span>${esc(tv(a.Location))}</span></div>`:''}</div>
     <div class="ci-pstep">${t('ci_presentHelp')}</div>
     <div class="ci-pstat"><div class="ci-pbig"><b id="ciPresentN">${c.ins}</b><span id="ciPresentOf"></span><em>${t('ci_people')}</em></div>
@@ -2939,7 +2973,7 @@ function ciPresentSync(){
   $('#ciPresentOf').textContent=c.list?'/ '+c.list:'';
   $('#ciPresentBar').style.width=(c.list?pct:(c.ins?100:0))+'%';
   $('#ciPresentBar').parentElement.style.display=c.list?'':'none';
-  $('#ciPresentChips').innerHTML=`<span class="c-ok">${t('ci_onTime')} <b>${c.ins-c.late}</b></span><span class="c-late">${t('late')} <b>${c.late}</b></span>${c.walk?`<span class="c-walk">${t('ci_walkInN')} <b>${c.walk}</b></span>`:''}${c.list?`<span class="c-wait">${t('ci_notYet')} <b>${Math.max(0,c.list-onListIn)}</b></span><span>${pct}%</span>`:''}`;
+  $('#ciPresentChips').innerHTML=`${isParty(a)?'':`<span class="c-ok">${t('ci_onTime')} <b>${c.ins-c.late}</b></span><span class="c-late">${t('late')} <b>${c.late}</b></span>`}${c.walk?`<span class="c-walk">${t('ci_walkInN')} <b>${c.walk}</b></span>`:''}${c.list?`<span class="c-wait">${t('ci_notYet')} <b>${Math.max(0,c.list-onListIn)}</b></span><span>${pct}%</span>`:''}`;
   $('#ciFeedN').textContent=c.ins;
   const L=$('#ciFlist');
   const asc=c.insList.slice().reverse();   // first to arrive at the top, numbered in order
@@ -4198,17 +4232,60 @@ function tblRefresh(id){
   S.refresh&&S.refresh();
 }
 Object.assign(H,dormActions(),billActions());
-/* ----- lucky draw: hands ID, name and group of current employees to lucky-draw.html through this browser only; nothing is written to the database ----- */
+/* ----- lucky draw: pick who comes (by work site) here, then hand only those people to lucky-draw.html through this browser; nothing is written to the database ----- */
+const luckyParty=()=>S.acts.filter(a=>isParty(a)&&a.Status!=='Cancelled').sort((a,b)=>b.ActivityID.localeCompare(a.ActivityID))[0];
 function pageLucky(){
-  const L=curEmps().map(e=>({id:e.EmployeeID,name:e.NameLA||e.NameEN||e.EmployeeID,en:e.NameEN||'',group:e.ServiceType||e.Division||LX('ອື່ນໆ','Other')}));
-  const G={};L.forEach(p=>G[p.group]=(G[p.group]||0)+1);
-  $('#page').innerHTML=`<div class="card" style="max-width:820px"><h3>🎁 ${LX('ຈັບສະຫຼາກງານລ້ຽງປີໃໝ່ 2027','New Year 2027 lucky draw')}</h3>
-   <p>${LX('ພະນັກງານທີ່ຍັງເຮັດວຽກ','Current employees')}: <b style="font-size:26px" id="luckyN">${L.length}</b> ${LX('ຄົນ','people')}</p>
-   <p class="small muted">${Object.entries(G).sort((a,b)=>b[1]-a[1]).map(([g,n])=>esc(g)+' '+n).join(' · ')}</p>
-   <div class="bar" style="margin:14px 0"><button class="btn pri" id="luckyOpen">${ic('gift',18)} ${LX('ເປີດໜ້າຈັບສະຫຼາກ','Open the lucky draw')}</button></div>
-   <p class="small muted" style="margin:0">${LX('ລາຍຊື່ຂຶ້ນໃຫ້ເອງ, ໄປຕິກຜູ້ມາງານໄດ້ເລີຍ. ຮ້ານກາເຟ ແລະ ຮ້ານອັດສີດ ໃຫ້ລາກໄຟລ໌ Job365 ເພີ່ມໃນໜ້ານັ້ນ. ຜົນການຈັບເກັບໃນຄອມເຄື່ອງນີ້, ບໍ່ກະທົບຂໍ້ມູນ HR.','The names are filled in; just tick who came. Drag in the Job365 files for the cafe and car wash there. Results stay on this computer and do not touch HR data.')}</p></div>`;
-  $('#luckyOpen').onclick=()=>{try{localStorage.setItem('kgsDrawImport',JSON.stringify({at:Date.now(),people:L}))}catch(e){toast(LX('ບັນທຶກໃນເຄື່ອງນີ້ບໍ່ໄດ້','Cannot save on this computer'),'bad');return;}
+  const CE=curEmps(),byId=new Map(CE.map(e=>[e.EmployeeID,e])),f=S.f.lucky||(S.f.lucky={q:'',site:'',svc:'',div:'',pos:'',br:'',st:'',only:''});
+  let sel=new Set();try{sel=new Set(JSON.parse(localStorage.getItem('kgsDrawPick')||'[]').filter(i=>byId.has(i)))}catch(_){}
+  const keep=()=>{try{localStorage.setItem('kgsDrawPick',JSON.stringify([...sel]))}catch(_){}};
+  const all=k=>fl(k)+': '+t('all'),FS=[['lkSite','site','JobSite'],['lkDiv','div','Division'],['lkPos','pos','Position'],['lkSvc','svc','ServiceType'],['lkBr','br','Branch'],['lkSt','st','EmploymentStatus']];
+  const siteList=()=>{const picked={};sel.forEach(i=>{const k=nk(byId.get(i).JobSite);picked[k]=(picked[k]||0)+1});
+    const L=facet(CE.map(e=>e.JobSite)).map(([k,l])=>[k,(k==='KGS OFFICE'?LX('ຫ້ອງການໃຫຍ່ · ','Head office · '):'')+l+(picked[k]?' ✓'+picked[k]:'')]);
+    return opts([...L.filter(x=>x[0]==='KGS OFFICE'),...L.filter(x=>x[0]!=='KGS OFFICE')],f.site,all('JobSite'))};
+  $('#page').innerHTML=`<div class="card" style="margin-bottom:12px"><div class="bar" style="margin:0"><div><b style="font-size:16px">🎁 ${LX('ຈັບສະຫຼາກງານລ້ຽງປີໃໝ່ 2027','New Year 2027 lucky draw')}</b>
+    <div class="small muted">${LX('1. ເລືອກຄົນຕາມສະຖານທີ່ · 2. ສ້າງ QR ໃຫ້ສະແກນ · 3. ຈັບສະຫຼາກຈາກຄົນທີ່ສະແກນແລ້ວ','1. Choose people by job site · 2. Show the QR to scan · 3. Draw from those who scanned')}</div></div><span class="grow"></span>
+    <span>${LX('ເລືອກແລ້ວ','Selected')} <b style="font-size:26px" id="luckyN">0</b> / ${CE.length} ${LX('ຄົນ','people')}</span>
+    <button class="btn" id="luckyOpen">${ic('gift',16)} ${LX('ຈັບເລີຍ ບໍ່ສະແກນ','Draw without scanning')}</button></div></div><div class="card" style="margin-bottom:12px" id="lkParty"></div>
+   <div class="bar"><input class="in search" id="lkQ" placeholder="${t('search')}: ${fl('EmployeeID')} / ${fl('Name')}" value="${esc(f.q)}">
+    ${FS.map(([i,k,c])=>`<select class="in" id="${i}"${k==='site'?' style="font-weight:600"':''}>${k==='site'?siteList():opts(facet(CE.map(e=>e[c])),f[k],all(c))}</select>`).join('')}</div>
+   <div class="bar"><button class="btn" id="lkAll"></button><button class="btn" id="lkNone"></button>
+    <select class="in" id="lkOnly">${opts([['',LX('ສະແດງທຸກຄົນ','Show everyone')],['y',LX('ສະເພາະທີ່ເລືອກແລ້ວ','Selected only')],['n',LX('ສະເພາະທີ່ຍັງບໍ່ເລືອກ','Not selected only')]],f.only)}</select>
+    <span class="grow"></span><button class="btn" id="lkClear">${LX('ລ້າງການເລືອກທັງໝົດ','Clear selection')}</button></div>
+   <div class="tbl-wrap" style="max-height:60vh"><table class="tbl"><thead><tr><th style="width:44px"></th>${['EmployeeID','NameLA','NameEN','JobSite','ServiceType','Position'].map(k=>`<th>${fl(k)}</th>`).join('')}</tr></thead><tbody id="lkBody"></tbody></table></div>
+   <p class="small muted">${LX('ຮ້ານກາເຟ ແລະ ອັດສີດ ບໍ່ມີໃນລະບົບນີ້: ລາກໄຟລ໌ Job365 ໃສ່ໃນໜ້າຈັບສະຫຼາກ. ການເລືອກ ແລະ ຜົນຈັບສະຫຼາກເກັບໃນຄອມເຄື່ອງນີ້, ບໍ່ກະທົບຂໍ້ມູນ HR.','The cafe and car wash are not in this system: drag their Job365 files into the lucky draw page. Your selection and the results stay on this computer and do not touch HR data.')}</p>`;
+  const shown=()=>{const q=(f.q||'').toLowerCase().trim();return CE.filter(e=>(!q||[e.EmployeeID,e.NameEN,e.NameLA,e.Nickname].some(v=>String(v||'').toLowerCase().includes(q)))&&FS.every(([,k,c])=>!f[k]||nk(e[c])===f[k])&&(!f.only||sel.has(e.EmployeeID)===(f.only==='y')))};
+  const count=()=>{$('#luckyN').textContent=sel.size;$('#luckyOpen').disabled=!sel.size;$('#lkClear').disabled=!sel.size;$('#lkSite').innerHTML=siteList();
+    const L=shown(),y=L.filter(e=>sel.has(e.EmployeeID)).length;$('#lkAll').textContent='✓ '+LX('ເລືອກທີ່ສະແດງ','Select shown')+' ('+(L.length-y)+')';$('#lkAll').disabled=y===L.length;$('#lkNone').textContent=LX('ເອົາອອກທີ່ສະແດງ','Unselect shown')+' ('+y+')';$('#lkNone').disabled=!y;party()};
+  const draw=()=>{$('#lkBody').innerHTML=shown().map(e=>`<tr class="click" data-id="${esc(e.EmployeeID)}"><td><input type="checkbox" style="width:18px;height:18px" aria-label="${esc(e.EmployeeID)}" ${sel.has(e.EmployeeID)?'checked':''}></td><td><b>${esc(e.EmployeeID)}</b></td><td>${esc(e.NameLA||'')}</td><td>${esc(e.NameEN||'')}</td><td>${esc(e.JobSite||'')}</td><td>${esc(e.ServiceType||'')}</td><td>${esc(e.Position||'')}</td></tr>`).join('')||`<tr><td colspan="7"><div class="empty">${t('noData')}</div></td></tr>`;count()};
+  $('#lkBody').onclick=ev=>{const r=ev.target.closest('tr[data-id]');if(!r)return;const c=r.querySelector('input');if(ev.target!==c)c.checked=!c.checked;c.checked?sel.add(r.dataset.id):sel.delete(r.dataset.id);keep();f.only?draw():count()};
+  $('#lkQ').oninput=()=>{f.q=$('#lkQ').value;draw()};FS.forEach(([i,k])=>$('#'+i).onchange=()=>{f[k]=$('#'+i).value;draw()});$('#lkOnly').onchange=()=>{f.only=$('#lkOnly').value;draw()};
+  $('#lkAll').onclick=()=>{shown().forEach(e=>sel.add(e.EmployeeID));keep();draw()};$('#lkNone').onclick=()=>{shown().forEach(e=>sel.delete(e.EmployeeID));keep();draw()};$('#lkClear').onclick=()=>{sel.clear();keep();draw()};
+  const openDraw=ids=>{const L=[...ids].map(i=>byId.get(i)).filter(Boolean).map(e=>({id:e.EmployeeID,name:e.NameLA||e.NameEN||e.EmployeeID,en:e.NameEN||'',site:e.JobSite||'',group:e.ServiceType||e.Division||LX('ອື່ນໆ','Other')}));
+    try{localStorage.setItem('kgsDrawImport',JSON.stringify({at:Date.now(),picked:1,people:L}))}catch(e){toast(LX('ບັນທຶກໃນເຄື່ອງນີ້ບໍ່ໄດ້','Cannot save on this computer'),'bad');return;}
     if(!window.open('lucky-draw.html','kgsLucky'))location.href='lucky-draw.html';};
+  $('#luckyOpen').onclick=()=>{if(sel.size)openDraw(sel)};
+  /* QR check-in for the party: an ordinary activity of type Party, so the meeting check-in (QR, badge, typing) works as it is */
+  const parts=()=>{const a=luckyParty();return a?S.partsByAct[a.ActivityID]||[]:[]};
+  const party=()=>{const a=luckyParty(),box=$('#lkParty');if(!box)return;
+    if(!a){if($('#lkMake')){$('#lkMake').disabled=!sel.size;$('#lkMakeN').textContent=sel.size;return}
+      box.innerHTML=`<div class="bar" style="margin:0"><b style="display:inline-flex;gap:8px;align-items:center">${ic('qr',18)} ${LX('ສະແກນ QR ເຂົ້າງານ','QR check-in')}</b><input class="in" id="lkTitle" style="min-width:240px" value="${esc(LX('ງານລ້ຽງປີໃໝ່ 2027','New Year party 2027'))}" aria-label="${fl('Title')}"><input class="in" id="lkDate" type="date" value="${todayStr()}" aria-label="${fl('StartDate')}"><span class="grow"></span><button class="btn pri" id="lkMake">${ic('qr',16)} ${LX('ສ້າງ QR ໃຫ້ຄົນທີ່ເລືອກ','Create the QR for the selected')} <span id="lkMakeN"></span></button></div>`;
+      $('#lkMake').onclick=make;party();return}
+    const P=parts(),have=new Set(P.map(p=>p.EmployeeID)),add=[...sel].filter(i=>!have.has(i)),inn=P.filter(ciIn),out=P.filter(p=>p.WalkIn==='Yes'&&ciIn(p)).length;
+    box.innerHTML=`<div class="bar" style="margin:0"><div><b style="display:inline-flex;gap:8px;align-items:center">${ic('qr',18)} ${esc(a.Title)}</b> ${a.CheckIn==='Open'?`<span class="badge b-Present">● ${t('ci_isOpen')}</span>`:''}<div class="small muted">${esc(a.ActivityID)} · ${fmtD(a.StartDate)} · ${LX('ໃນລາຍຊື່','On the list')} ${P.length-P.filter(p=>p.WalkIn==='Yes').length}${out?' · '+LX('ນອກລາຍຊື່ທີ່ສະແກນ','scanned, not on the list')+' '+out:''}</div></div><span class="grow"></span>
+      <span>${LX('ສະແກນແລ້ວ','Scanned')} <b style="font-size:26px;color:#0f8a5f" id="lkIn">${inn.length}</b> ${LX('ຄົນ','people')}</span>
+      ${add.length?`<button class="btn" id="lkAdd">+ ${LX('ເພີ່ມຄົນທີ່ເລືອກ','Add selected')} (${add.length})</button>`:''}
+      <button class="btn" id="lkQr">${ic('qr',16)} ${LX('ເປີດໜ້າ QR','Open the QR page')}</button>
+      <button class="btn pri" id="lkDraw" ${inn.length?'':'disabled'}>${ic('gift',18)} ${LX('ຈັບສະຫຼາກ','Lucky draw')} (${inn.length})</button></div>`;
+    if(add.length)$('#lkAdd').onclick=async()=>{$('#lkAdd').disabled=true;try{await addTo(a,add);toast('+'+add.length,'ok')}catch(e){fail(e)}draw()};
+    $('#lkQr').onclick=()=>showQr(a);
+    $('#lkDraw').onclick=async()=>{await feed();openDraw(new Set(parts().filter(ciIn).map(p=>p.EmployeeID)))}};
+  const addTo=async(a,ids)=>{const r=await call('participants.add',{activityId:a.ActivityID,employeeIds:ids,allowOver:true});S.parts.push(...r.rows);reindex()};
+  const showQr=async a=>{try{if(a.CheckIn!=='Open')Object.assign(a,await call('checkin.setOpen',{id:a.ActivityID,open:true}));S.ci2=S.ci2||{};S.ci2.actId=a.ActivityID;go('checkin')}catch(e){fail(e)}};
+  const make=async()=>{const title=$('#lkTitle').value.trim(),d=$('#lkDate').value,ids=[...sel];if(!title||!d||!ids.length)return;$('#lkMake').disabled=true;
+    try{const a=await call('activity.save',{activity:{Title:title,Type:'Party',StartDate:d,EndDate:d,Status:'Planning',LateMin:'10'}});S.acts.push(a);await addTo(a,ids);await showQr(a)}catch(e){fail(e);if($('#lkMake'))$('#lkMake').disabled=false;party()}};
+  const feed=async()=>{const a=luckyParty();if(!a)return;try{const rows=await call('checkin.feed',{id:a.ActivityID},{silent:true});S.parts=S.parts.filter(p=>p.ActivityID!==a.ActivityID).concat(rows);reindex();if(S.page==='lucky')party()}catch(e){}};
+  const tm=setInterval(feed,5000);S.stopTimers=()=>clearInterval(tm);feed();
+  draw();
 }
 const PAGES={lucky:pageLucky,dorm:pageDorm,checkin:pageCheckin,dashboard:pageDashboard,employees:pageEmployees,former:pageFormer,external:pageExternal,activities:pageActivities,calendar:pageCalendar,attendance:pageAttendance,history:pageHistory,reports:pageReports,import:pageImport,settings:pageSettings,admin:pageAdmin};
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modalRoot').innerHTML)closeModal();});

@@ -177,7 +177,7 @@ let S={people:[],prizes:PRESET.map(p=>({...p})),winners:[],log:[],mode:'random'}
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.people))S=Object.assign(S,d)}catch(_){}
 if(S.people.some(p=>/^DEMO/.test(p.id))||S.winners.some(w=>/^DEMO/.test(w.id))){S.people=S.people.filter(p=>!/^DEMO/.test(p.id));S.winners=S.winners.filter(w=>!/^DEMO/.test(w.id));S.log=[]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){toast('ບັນທຶກໃນເຄື່ອງບໍ່ໄດ້')}};
-let TAB='people',F={q:'',g:'',only:''},DRAW={prize:'',spinning:false,cur:null};
+let TAB='people',F={q:'',g:'',s:'',only:''},DRAW={prize:'',spinning:false,cur:null};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),3000)}
@@ -188,12 +188,18 @@ const pool=()=>{const w=wonIds();return S.people.filter(p=>p.here&&!w.has(p.id))
 /* same English full name under another code = probably one person: only the first is ticked automatically */
 const enKey=v=>{const k=String(v||'').toLowerCase().replace(/[^a-z]/g,'');return /^(.+)\1$/.test(k)?'':k};
 function twins(){const m=new Map(),d=new Map();for(const p of S.people){if(!p.en||p.en.length<5)continue;if(m.has(p.en)){const f=m.get(p.en);d.set(p.id,f);if(!d.has(f.id))d.set(f.id,p)}else m.set(p.en,p)}return d}
+const HQ=/^kgs\s*office$/i,siteOf=p=>(p.site||'').trim()||(/coffee|car ?wash|ກາເຟ|ອັດສີດ/i.test(p.group)?p.group:'ບໍ່ລະບຸສະຖານທີ່'),siteName=v=>HQ.test(v)?'ຫ້ອງການໃຫຍ່ (KGS Office)':v;
+const sites=()=>{const m=new Map();for(const p of S.people){const k=siteOf(p),o=m.get(k)||{k,n:0,h:0};o.n++;if(p.here)o.h++;m.set(k,o)}const rk=o=>HQ.test(o.k)?0:/coffee|car ?wash|ກາເຟ|ອັດສີດ/i.test(o.k)?1:o.k==='ບໍ່ລະບຸສະຖານທີ່'?3:2;return[...m.values()].sort((a,b)=>rk(a)-rk(b)||b.n-a.n||a.k.localeCompare(b.k))};
+const siteOpts=()=>`<option value="">📍 ທຸກສະຖານທີ່</option>`+sites().map(o=>`<option value="${esc(o.k)}" ${F.s===o.k?'selected':''}>${HQ.test(o.k)?'🏢 ':''}${esc(siteName(o.k))} — ${o.n} ຄົນ${o.h?' (ຕິກ '+o.h+')':''}</option>`).join('');
+const match=p=>{const q=F.q.toLowerCase();return(!F.g||p.group===F.g)&&(!F.s||siteOf(p)===F.s)&&(!q||p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q)||(p.en||'').includes(q.replace(/[^a-z]/g,'')||'\n'))&&(F.only!=='here'||p.here)&&(F.only!=='no'||!p.here)};
 const groups=()=>[...new Set(S.people.map(p=>p.group))].sort();
 
 /* names handed over by HR Training (same browser). Ticks and winners already here are kept */
 function takeHandoff(){let d;try{d=JSON.parse(localStorage.getItem('kgsDrawImport')||'null');localStorage.removeItem('kgsDrawImport')}catch(_){}
   if(!d||!Array.isArray(d.people)||!d.people.length)return 0;const have=new Map(S.people.map(p=>[p.id,p])),now=new Set(d.people.map(p=>p.id)),won=new Set(S.winners.filter(w=>!w.void).map(w=>w.id));
-  S.people=S.people.filter(p=>!p.sys||now.has(p.id)||won.has(p.id));for(const p of d.people){if(!p||!p.id)continue;const o=have.get(p.id);if(o){o.name=String(p.name);o.group=String(p.group);o.sys=1;if(p.en)o.en=enKey(p.en)}else S.people.push({id:String(p.id),name:String(p.name),group:String(p.group),here:false,sys:1,...(p.en?{en:enKey(p.en)}:{})})}
+  S.people=S.people.filter(p=>!p.sys||now.has(p.id)||won.has(p.id));for(const p of d.people){if(!p||!p.id)continue;const o=have.get(p.id);if(o){o.name=String(p.name);o.group=String(p.group);o.sys=1;if(p.en)o.en=enKey(p.en);o.site=String(p.site||'')}else S.people.push({id:String(p.id),name:String(p.name),group:String(p.group),here:false,sys:1,...(p.en?{en:enKey(p.en)}:{}),site:String(p.site||'')})}
+  /* people already chosen in HR Training arrive ticked; a tick changed here by hand is kept when the list is sent again */
+  if(d.picked){const tw=twins();for(const p of S.people){if(!now.has(p.id)||p.pk)continue;p.pk=1;const f=tw.get(p.id);p.here=!(f&&!now.has(f.id)&&(f.here||won.has(f.id)))}}
   save();return d.people.length}
 const HANDED=takeHandoff();
 /* ---------- import ---------- */
@@ -201,7 +207,7 @@ const COL={id:['employeecode','employeeid','empid','code','ລະຫັດ','ລ
   laoF:['firstnamelao','ຊື່ລາວ','ຊື່'],laoL:['lastnamelao','ນາມສະກຸນລາວ','ນາມສະກຸນ'],
   full:['laofullname','ຊື່ເຕັມ (ລາວ)','fullnamelao','namela','fullname','namelao','ຊື່ ແລະ ນາມສະກຸນ','ຊື່ ນາມສະກຸນ','name'],
   enF:['firstname','englishfullname','ຊື່ເຕັມ (ອັງກິດ)','fullnameenglish'],enL:['lastname'],
-  group:['servicetype','ປະເພດບໍລິການ','department','division','ພະແນກ','team','group'],group2:['department','division','ພະແນກ'],
+  group:['servicetype','ປະເພດບໍລິການ','department','division','ພະແນກ','team','group'],site:['jobsite','ສະຖານທີ່ເຮັດວຽກ','team'],group2:['department','division','ພະແນກ'],
   status:['employmentstatus','ສະຖານະການຈ້າງ','status','ສະຖານະ'],end:['enddate','ວັນອອກ']};
 const norm=s=>String(s||'').trim().toLowerCase().replace(/[\s_]/g,'');
 function pick(h,keys){for(const k of keys){const i=h.findIndex(x=>norm(x)===norm(k));if(i>=0)return i}return -1}
@@ -210,23 +216,24 @@ function readRows(rows,groupOverride,allStatus){
   let hr=0,best=-1;rows.slice(0,15).forEach((r,i)=>{const h=r.map(String);let n=0;for(const k in COL)if(pick(h,COL[k])>=0)n++;if(n>best){best=n;hr=i}});
   const h=rows[hr].map(String);const ix={};for(const k in COL)ix[k]=pick(h,COL[k]);
   if(ix.id<0&&ix.full<0&&ix.laoF<0&&ix.enF<0)throw new Error('ບໍ່ພົບຖັນ ລະຫັດ ຫຼື ຊື່ ໃນແຖວທຳອິດ');
-  const out=[];let skipped=0;
+  const out=[],gone=[];let skipped=0;
   for(const r of rows.slice(hr+1)){const g=i=>i>=0&&r[i]!=null?String(r[i]).trim():'';
     let name=g(ix.full)||[g(ix.laoF),g(ix.laoL)].filter(Boolean).join(' ')||[g(ix.enF),g(ix.enL)].filter(Boolean).join(' ');
     const id=g(ix.id)||('N-'+name);if(!name&&!g(ix.id))continue;
     const st=g(ix.status).toUpperCase();
-    if(!allStatus&&/^(INACTIVE|IN-ACTIVE|NOT ACTIVE|RESIGN|TERMINAT|QUIT|LEFT|EXIT|FORMER|DISMISS|CONTRACT END|RETIR)|ອອກ|ເລີກຈ້າງ|ໝົດສັນຍາ|ບຳນານ|ຢຸດວຽກ/.test(st)){skipped++;continue}
-    const en=enKey(g(ix.enF)+g(ix.enL));out.push({id,name:name||id,...(en?{en}:{}),group:groupOverride||g(ix.group)||g(ix.group2)||'ອື່ນໆ',here:false})}
-  return{out,skipped};
+    if(!allStatus&&/^(INACTIVE|IN-ACTIVE|NOT ACTIVE|RESIGN|TERMINAT|QUIT|LEFT|EXIT|FORMER|DISMISS|CONTRACT END|RETIR)|ອອກ|ເລີກຈ້າງ|ໝົດສັນຍາ|ບຳນານ|ຢຸດວຽກ/.test(st)){skipped++;if(g(ix.id))gone.push(id);continue}
+    const en=enKey(g(ix.enF)+g(ix.enL));out.push({id,name:name||id,...(en?{en}:{}),...(g(ix.site)?{site:g(ix.site)}:{}),group:groupOverride||g(ix.group)||g(ix.group2)||'ອື່ນໆ',here:false})}
+  return{out,skipped,gone};
 }
 async function importFile(file,groupOverride,allStatus){
   const buf=await file.arrayBuffer();const wb=XLSX.read(buf,{type:'array'});
   const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false});
   if(!rows.length)throw new Error('ໄຟລ໌ຫວ່າງ');
-  const{out,skipped}=readRows(rows,groupOverride,allStatus);
+  const{out,skipped,gone}=readRows(rows,groupOverride,allStatus);
   const have=new Map(S.people.map(p=>[p.id,p]));let added=0,upd=0;
-  for(const p of out){const o=have.get(p.id);if(o){o.name=p.name;o.group=p.group;if(p.en)o.en=p.en;upd++}else{S.people.push(p);have.set(p.id,p);added++}}
-  save();toast(`${file.name}: ເພີ່ມ ${added} · ອັບເດດ ${upd} · ຂ້າມ (ອອກແລ້ວ) ${skipped}`);render();
+  for(const p of out){const o=have.get(p.id);if(o){o.name=p.name;o.group=p.group;if(p.en)o.en=p.en;if(p.site)o.site=p.site;upd++}else{S.people.push(p);have.set(p.id,p);added++}}
+  const keep=new Set([...S.winners.filter(w=>!w.void).map(w=>w.id),...out.map(p=>p.id)]),bye=new Set(gone.filter(i=>!keep.has(i))),n0=S.people.length;S.people=S.people.filter(p=>!bye.has(p.id));const off=n0-S.people.length;
+  save();toast(`${off?'ເອົາຄົນທີ່ອອກແລ້ວອອກຈາກລາຍຊື່ '+off+' ຄົນ · ':''}${file.name}: ເພີ່ມ ${added} · ອັບເດດ ${upd} · ຂ້າມ (ອອກແລ້ວ) ${skipped}`);render();
 }
 function demo(){
   const F1=['ສົມພອນ','ບຸນມີ','ຄຳຫຼ້າ','ນ້ອຍ','ແສງອາລຸນ','ພອນສະຫວັນ','ຈັນທະວີ','ວຽງໄຊ','ມະນີວອນ','ສີສຸພັນ','ທອງໃສ','ອຳພອນ','ບົວລະພາ','ດາວວອນ','ສຸລິຍາ','ຄຳແພງ'];
@@ -248,7 +255,7 @@ function render(){document.body.classList.toggle('tab-draw',TAB==='draw');render
 }
 function vPeople(){
   const w=wonIds(),tw=twins();const q=F.q.toLowerCase();
-  const list=S.people.filter(p=>(!F.g||p.group===F.g)&&(!q||p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q))&&(F.only!=='here'||p.here)&&(F.only!=='no'||!p.here));
+  const list=S.people.filter(match);
   const here=S.people.filter(p=>p.here).length;
   $('#v-people').innerHTML=`
   <div class="stats"><div class="stat"><b>${S.people.length}</b><span>ລາຍຊື່ທັງໝົດ</span></div><div class="stat"><b id="stHere" style="color:var(--green)">${here}</b><span>ມາງານ (ຕິກແລ້ວ)</span></div>
@@ -263,19 +270,19 @@ function vPeople(){
    <div class="row" style="margin-top:10px"><input type="text" id="addName" placeholder="ເພີ່ມຊື່ເອງ (ຄົນທີ່ບໍ່ມີໃນໄຟລ໌)" class="grow"><button class="btn" data-act="add">ເພີ່ມ</button>
     <span class="grow"></span></div></div>
   <div class="card"><div class="row" style="margin-bottom:10px">
-    <input type="search" id="q" placeholder="ຄົ້ນຫາ ຊື່ ຫຼື ລະຫັດ" value="${esc(F.q)}" class="grow">
-    <select id="fg"><option value="">ທຸກກຸ່ມ</option>${groups().map(g=>`<option ${F.g===g?'selected':''}>${esc(g)}</option>`).join('')}</select>
+    <input type="search" id="q" placeholder="ຄົ້ນຫາ ຊື່ ຫຼື ລະຫັດ" value="${esc(F.q)}" class="grow" style="min-width:200px">
+    <select id="fs" style="flex:1 1 260px;font-weight:bold;border:2px solid var(--gold)">${siteOpts()}</select><select id="fg"><option value="">ທຸກກຸ່ມ</option>${groups().map(g=>`<option ${F.g===g?'selected':''}>${esc(g)}</option>`).join('')}</select>
     <select id="fo"><option value="">ທຸກຄົນ</option><option value="here" ${F.only==='here'?'selected':''}>ມາງານ</option><option value="no" ${F.only==='no'?'selected':''}>ຍັງບໍ່ຕິກ</option></select>
     <button class="btn" data-act="tickAll">✓ ຕິກທີ່ສະແດງ (${list.length})</button><button class="btn" data-act="untickAll">ເອົາອອກທີ່ສະແດງ</button></div>
-   ${S.people.length?`<div class="tbl"><table><thead><tr><th style="width:70px">ມາງານ</th><th>ລະຫັດ</th><th>ຊື່</th><th>ກຸ່ມ</th><th></th></tr></thead><tbody>
-   ${list.map(p=>`<tr class="${w.has(p.id)?'won':''}"><td><input type="checkbox" data-here="${esc(p.id)}" ${p.here?'checked':''}></td><td>${esc(p.id)}</td><td>${esc(p.name)}${tw.has(p.id)?` <span class="chip" style="background:#fde3e3;color:#a3121f">ຊື່ຊ້ຳກັບ ${esc(tw.get(p.id).id)} · ${esc(tw.get(p.id).group)}</span>`:''}</td><td><span class="chip">${esc(p.group)}</span></td>
+   ${S.people.length?`<div class="tbl"><table><thead><tr><th style="width:70px">ມາງານ</th><th>ລະຫັດ</th><th>ຊື່</th><th>ສະຖານທີ່</th><th>ກຸ່ມ</th><th></th></tr></thead><tbody>
+   ${list.map(p=>`<tr class="${w.has(p.id)?'won':''}"><td><input type="checkbox" data-here="${esc(p.id)}" ${p.here?'checked':''}></td><td>${esc(p.id)}</td><td>${esc(p.name)}${tw.has(p.id)?` <span class="chip" style="background:#fde3e3;color:#a3121f">ຊື່ຊ້ຳກັບ ${esc(tw.get(p.id).id)} · ${esc(tw.get(p.id).group)}</span>`:''}</td><td class="small">${esc(siteName(siteOf(p)))}</td><td><span class="chip">${esc(p.group)}</span></td>
    <td>${w.has(p.id)?'<span class="chip gold">ໄດ້ລາງວັນແລ້ວ</span>':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">ຍັງບໍ່ມີລາຍຊື່. ນຳເຂົ້າ Excel ກ່ອນ.</p>'}
    <div class="row" style="margin-top:12px"><span class="grow"></span><button class="btn red" data-act="clearPeople">ລຶບລາຍຊື່ທັງໝົດ</button></div></div>`;
   const dz=$('#drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
   dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');files([...e.dataTransfer.files])};
   $('#file').onchange=e=>files([...e.target.files]);
   $('#q').oninput=e=>{F.q=e.target.value;const pos=e.target.selectionStart;vPeople();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)};
-  $('#fg').onchange=e=>{F.g=e.target.value;vPeople()};$('#fo').onchange=e=>{F.only=e.target.value;vPeople()};
+  $('#fs').onchange=e=>{F.s=e.target.value;vPeople()};$('#fg').onchange=e=>{F.g=e.target.value;vPeople()};$('#fo').onchange=e=>{F.only=e.target.value;vPeople()};
 }
 async function files(fs){const g=$('#gOver').value.trim(),all=$('#allSt').checked;for(const f of fs){try{await importFile(f,g,all)}catch(e){toast(f.name+': '+(e.message||'ອ່ານບໍ່ໄດ້'))}}}
 function vPrizes(){
@@ -411,7 +418,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
   const a=t.dataset.act;
   if(a==='demo')demo();
   else if(a==='add'){const v=$('#addName').value.trim();if(!v)return;const g=$('#gOver').value.trim()||'ອື່ນໆ';S.people.push({id:'M-'+Date.now().toString(36),name:v,group:g,here:true});save();render()}
-  else if(a==='tickAll'||a==='untickAll'){const TW=twins(),w0=wonIds();let skip=0;const q=F.q.toLowerCase();S.people.filter(p=>(!F.g||p.group===F.g)&&(!q||p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q))&&(F.only!=='here'||p.here)&&(F.only!=='no'||!p.here)).forEach(p=>{if(a!=='tickAll'){p.here=false;return}const f=TW.get(p.id);if(f&&f!==p&&(f.here||w0.has(f.id))){if(!p.here)skip++;return}p.here=true});save();render();if(skip)toast('ບໍ່ໄດ້ຕິກ '+skip+' ຊື່ທີ່ຊ້ຳກັນ (ປ້າຍສີແດງ)')}
+  else if(a==='tickAll'||a==='untickAll'){const TW=twins(),w0=wonIds();let skip=0;S.people.filter(match).forEach(p=>{if(a!=='tickAll'){p.here=false;return}const f=TW.get(p.id);if(f&&f!==p&&(f.here||w0.has(f.id))){if(!p.here)skip++;return}p.here=true});save();render();if(skip)toast('ບໍ່ໄດ້ຕິກ '+skip+' ຊື່ທີ່ຊ້ຳກັນ (ປ້າຍສີແດງ)')}
   else if(a==='clearPeople'){if(confirm('ລຶບລາຍຊື່ທັງໝົດ ແລະ ຜົນການຈັບ?')){S.people=[];S.winners=[];S.log=[];DRAW.cur=null;save();render()}}
   else if(a==='addPrize'){const n=$('#pName').value.trim(),q=parseInt($('#pQty').value,10)||1;if(!n)return;const o=S.prizes.find(p=>p.name===n);if(o)o.qty=(+o.qty||0)+q;else S.prizes.push({name:n,qty:q});save();render()}
   else if(a==='delPrize'){S.prizes.splice(+t.dataset.i,1);save();render()}
@@ -430,7 +437,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
 });
 document.addEventListener('change',e=>{const t=e.target;
   if(t.name==='mode'){S.mode=t.value;DRAW.prize='';save();render();return}
-  if(t.dataset.here!=null){const p=S.people.find(x=>x.id===t.dataset.here);if(p){const f=t.checked?twins().get(p.id):null;if(f&&(f.here||wonIds().has(f.id))&&!confirm('ຊື່ນີ້ຊ້ຳກັບ '+f.id+' ('+f.group+') ທີ່ຕິກແລ້ວ. ຖ້າແມ່ນຄົນດຽວກັນ ຈະມີ 2 ສິດ. ຕິກຕໍ່ບໍ່?')){t.checked=false;return}p.here=t.checked;save();renderTabs();const h=$('#stHere');if(h)h.textContent=S.people.filter(x=>x.here).length}}
+  if(t.dataset.here!=null){const p=S.people.find(x=>x.id===t.dataset.here);if(p){const f=t.checked?twins().get(p.id):null;if(f&&(f.here||wonIds().has(f.id))&&!confirm('ຊື່ນີ້ຊ້ຳກັບ '+f.id+' ('+f.group+') ທີ່ຕິກແລ້ວ. ຖ້າແມ່ນຄົນດຽວກັນ ຈະມີ 2 ສິດ. ຕິກຕໍ່ບໍ່?')){t.checked=false;return}p.here=t.checked;save();renderTabs();const fs=$('#fs');if(fs)fs.innerHTML=siteOpts();const h=$('#stHere');if(h)h.textContent=S.people.filter(x=>x.here).length}}
   else if(t.dataset.wp!=null){const w=S.winners.find(x=>x.n===+t.dataset.wp);if(w){w.prize=t.value.trim();save()}}});
 function setFs(v){document.body.classList.toggle('fs',v);SCENE.place()}
 document.addEventListener('fullscreenchange',()=>setFs(!!document.fullscreenElement));
