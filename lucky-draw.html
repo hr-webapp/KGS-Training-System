@@ -177,12 +177,6 @@ let S={people:[],prizes:PRESET.map(p=>({...p})),winners:[],log:[],mode:'random'}
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.people))S=Object.assign(S,d)}catch(_){}
 if(S.people.some(p=>/^DEMO/.test(p.id))||S.winners.some(w=>/^DEMO/.test(w.id))){S.people=S.people.filter(p=>!/^DEMO/.test(p.id));S.winners=S.winners.filter(w=>!/^DEMO/.test(w.id));S.log=[]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){toast('ບັນທຶກໃນເຄື່ອງບໍ່ໄດ້')}};
-/* names handed over by HR Training (same browser). Ticks and winners already here are kept */
-function takeHandoff(){let d;try{d=JSON.parse(localStorage.getItem('kgsDrawImport')||'null');localStorage.removeItem('kgsDrawImport')}catch(_){}
-  if(!d||!Array.isArray(d.people)||!d.people.length)return 0;const have=new Map(S.people.map(p=>[p.id,p])),now=new Set(d.people.map(p=>p.id)),won=new Set(S.winners.filter(w=>!w.void).map(w=>w.id));
-  S.people=S.people.filter(p=>!p.sys||now.has(p.id)||won.has(p.id));for(const p of d.people){if(!p||!p.id)continue;const o=have.get(p.id);if(o){o.name=String(p.name);o.group=String(p.group);o.sys=1}else S.people.push({id:String(p.id),name:String(p.name),group:String(p.group),here:false,sys:1})}
-  save();return d.people.length}
-const HANDED=takeHandoff();
 let TAB='people',F={q:'',g:'',only:''},DRAW={prize:'',spinning:false,cur:null};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -191,8 +185,17 @@ const rnd=n=>{const a=new Uint32Array(1);const lim=Math.floor(0x100000000/n)*n;l
 const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`};
 const wonIds=()=>new Set(S.winners.filter(w=>!w.void).map(w=>w.id));
 const pool=()=>{const w=wonIds();return S.people.filter(p=>p.here&&!w.has(p.id))};
+/* same English full name under another code = probably one person: only the first is ticked automatically */
+const enKey=v=>{const k=String(v||'').toLowerCase().replace(/[^a-z]/g,'');return /^(.+)\1$/.test(k)?'':k};
+function twins(){const m=new Map(),d=new Map();for(const p of S.people){if(!p.en||p.en.length<5)continue;if(m.has(p.en)){const f=m.get(p.en);d.set(p.id,f);if(!d.has(f.id))d.set(f.id,p)}else m.set(p.en,p)}return d}
 const groups=()=>[...new Set(S.people.map(p=>p.group))].sort();
 
+/* names handed over by HR Training (same browser). Ticks and winners already here are kept */
+function takeHandoff(){let d;try{d=JSON.parse(localStorage.getItem('kgsDrawImport')||'null');localStorage.removeItem('kgsDrawImport')}catch(_){}
+  if(!d||!Array.isArray(d.people)||!d.people.length)return 0;const have=new Map(S.people.map(p=>[p.id,p])),now=new Set(d.people.map(p=>p.id)),won=new Set(S.winners.filter(w=>!w.void).map(w=>w.id));
+  S.people=S.people.filter(p=>!p.sys||now.has(p.id)||won.has(p.id));for(const p of d.people){if(!p||!p.id)continue;const o=have.get(p.id);if(o){o.name=String(p.name);o.group=String(p.group);o.sys=1;if(p.en)o.en=enKey(p.en)}else S.people.push({id:String(p.id),name:String(p.name),group:String(p.group),here:false,sys:1,...(p.en?{en:enKey(p.en)}:{})})}
+  save();return d.people.length}
+const HANDED=takeHandoff();
 /* ---------- import ---------- */
 const COL={id:['employeecode','employeeid','empid','code','ລະຫັດ','ລະຫັດພະນັກງານ','id'],
   laoF:['firstnamelao','ຊື່ລາວ','ຊື່'],laoL:['lastnamelao','ນາມສະກຸນລາວ','ນາມສະກຸນ'],
@@ -213,7 +216,7 @@ function readRows(rows,groupOverride,allStatus){
     const id=g(ix.id)||('N-'+name);if(!name&&!g(ix.id))continue;
     const st=g(ix.status).toUpperCase();
     if(!allStatus&&/^(INACTIVE|IN-ACTIVE|NOT ACTIVE|RESIGN|TERMINAT|QUIT|LEFT|EXIT|FORMER|DISMISS|CONTRACT END|RETIR)|ອອກ|ເລີກຈ້າງ|ໝົດສັນຍາ|ບຳນານ|ຢຸດວຽກ/.test(st)){skipped++;continue}
-    out.push({id,name:name||id,group:groupOverride||g(ix.group)||g(ix.group2)||'ອື່ນໆ',here:false})}
+    const en=enKey(g(ix.enF)+g(ix.enL));out.push({id,name:name||id,...(en?{en}:{}),group:groupOverride||g(ix.group)||g(ix.group2)||'ອື່ນໆ',here:false})}
   return{out,skipped};
 }
 async function importFile(file,groupOverride,allStatus){
@@ -222,7 +225,7 @@ async function importFile(file,groupOverride,allStatus){
   if(!rows.length)throw new Error('ໄຟລ໌ຫວ່າງ');
   const{out,skipped}=readRows(rows,groupOverride,allStatus);
   const have=new Map(S.people.map(p=>[p.id,p]));let added=0,upd=0;
-  for(const p of out){const o=have.get(p.id);if(o){o.name=p.name;o.group=p.group;upd++}else{S.people.push(p);have.set(p.id,p);added++}}
+  for(const p of out){const o=have.get(p.id);if(o){o.name=p.name;o.group=p.group;if(p.en)o.en=p.en;upd++}else{S.people.push(p);have.set(p.id,p);added++}}
   save();toast(`${file.name}: ເພີ່ມ ${added} · ອັບເດດ ${upd} · ຂ້າມ (ອອກແລ້ວ) ${skipped}`);render();
 }
 function demo(){
@@ -244,7 +247,7 @@ function render(){document.body.classList.toggle('tab-draw',TAB==='draw');render
   if(TAB==='people')vPeople();else if(TAB==='prizes')vPrizes();else if(TAB==='draw')vDraw();else vWinners();
 }
 function vPeople(){
-  const w=wonIds();const q=F.q.toLowerCase();
+  const w=wonIds(),tw=twins();const q=F.q.toLowerCase();
   const list=S.people.filter(p=>(!F.g||p.group===F.g)&&(!q||p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q))&&(F.only!=='here'||p.here)&&(F.only!=='no'||!p.here));
   const here=S.people.filter(p=>p.here).length;
   $('#v-people').innerHTML=`
@@ -265,7 +268,7 @@ function vPeople(){
     <select id="fo"><option value="">ທຸກຄົນ</option><option value="here" ${F.only==='here'?'selected':''}>ມາງານ</option><option value="no" ${F.only==='no'?'selected':''}>ຍັງບໍ່ຕິກ</option></select>
     <button class="btn" data-act="tickAll">✓ ຕິກທີ່ສະແດງ (${list.length})</button><button class="btn" data-act="untickAll">ເອົາອອກທີ່ສະແດງ</button></div>
    ${S.people.length?`<div class="tbl"><table><thead><tr><th style="width:70px">ມາງານ</th><th>ລະຫັດ</th><th>ຊື່</th><th>ກຸ່ມ</th><th></th></tr></thead><tbody>
-   ${list.map(p=>`<tr class="${w.has(p.id)?'won':''}"><td><input type="checkbox" data-here="${esc(p.id)}" ${p.here?'checked':''}></td><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td><span class="chip">${esc(p.group)}</span></td>
+   ${list.map(p=>`<tr class="${w.has(p.id)?'won':''}"><td><input type="checkbox" data-here="${esc(p.id)}" ${p.here?'checked':''}></td><td>${esc(p.id)}</td><td>${esc(p.name)}${tw.has(p.id)?` <span class="chip" style="background:#fde3e3;color:#a3121f">ຊື່ຊ້ຳກັບ ${esc(tw.get(p.id).id)} · ${esc(tw.get(p.id).group)}</span>`:''}</td><td><span class="chip">${esc(p.group)}</span></td>
    <td>${w.has(p.id)?'<span class="chip gold">ໄດ້ລາງວັນແລ້ວ</span>':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">ຍັງບໍ່ມີລາຍຊື່. ນຳເຂົ້າ Excel ກ່ອນ.</p>'}
    <div class="row" style="margin-top:12px"><span class="grow"></span><button class="btn red" data-act="clearPeople">ລຶບລາຍຊື່ທັງໝົດ</button></div></div>`;
   const dz=$('#drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
@@ -408,7 +411,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
   const a=t.dataset.act;
   if(a==='demo')demo();
   else if(a==='add'){const v=$('#addName').value.trim();if(!v)return;const g=$('#gOver').value.trim()||'ອື່ນໆ';S.people.push({id:'M-'+Date.now().toString(36),name:v,group:g,here:true});save();render()}
-  else if(a==='tickAll'||a==='untickAll'){const q=F.q.toLowerCase();S.people.filter(p=>(!F.g||p.group===F.g)&&(!q||p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q))&&(F.only!=='here'||p.here)&&(F.only!=='no'||!p.here)).forEach(p=>p.here=a==='tickAll');save();render()}
+  else if(a==='tickAll'||a==='untickAll'){const TW=twins(),w0=wonIds();let skip=0;const q=F.q.toLowerCase();S.people.filter(p=>(!F.g||p.group===F.g)&&(!q||p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q))&&(F.only!=='here'||p.here)&&(F.only!=='no'||!p.here)).forEach(p=>{if(a!=='tickAll'){p.here=false;return}const f=TW.get(p.id);if(f&&f!==p&&(f.here||w0.has(f.id))){if(!p.here)skip++;return}p.here=true});save();render();if(skip)toast('ບໍ່ໄດ້ຕິກ '+skip+' ຊື່ທີ່ຊ້ຳກັນ (ປ້າຍສີແດງ)')}
   else if(a==='clearPeople'){if(confirm('ລຶບລາຍຊື່ທັງໝົດ ແລະ ຜົນການຈັບ?')){S.people=[];S.winners=[];S.log=[];DRAW.cur=null;save();render()}}
   else if(a==='addPrize'){const n=$('#pName').value.trim(),q=parseInt($('#pQty').value,10)||1;if(!n)return;const o=S.prizes.find(p=>p.name===n);if(o)o.qty=(+o.qty||0)+q;else S.prizes.push({name:n,qty:q});save();render()}
   else if(a==='delPrize'){S.prizes.splice(+t.dataset.i,1);save();render()}
@@ -427,7 +430,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
 });
 document.addEventListener('change',e=>{const t=e.target;
   if(t.name==='mode'){S.mode=t.value;DRAW.prize='';save();render();return}
-  if(t.dataset.here!=null){const p=S.people.find(x=>x.id===t.dataset.here);if(p){p.here=t.checked;save();renderTabs();const h=$('#stHere');if(h)h.textContent=S.people.filter(x=>x.here).length}}
+  if(t.dataset.here!=null){const p=S.people.find(x=>x.id===t.dataset.here);if(p){const f=t.checked?twins().get(p.id):null;if(f&&(f.here||wonIds().has(f.id))&&!confirm('ຊື່ນີ້ຊ້ຳກັບ '+f.id+' ('+f.group+') ທີ່ຕິກແລ້ວ. ຖ້າແມ່ນຄົນດຽວກັນ ຈະມີ 2 ສິດ. ຕິກຕໍ່ບໍ່?')){t.checked=false;return}p.here=t.checked;save();renderTabs();const h=$('#stHere');if(h)h.textContent=S.people.filter(x=>x.here).length}}
   else if(t.dataset.wp!=null){const w=S.winners.find(x=>x.n===+t.dataset.wp);if(w){w.prize=t.value.trim();save()}}});
 function setFs(v){document.body.classList.toggle('fs',v);SCENE.place()}
 document.addEventListener('fullscreenchange',()=>setFs(!!document.fullscreenElement));

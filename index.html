@@ -1430,7 +1430,7 @@ function renderShell(){
    <div class="navlbl">Menu</div>
    <nav class="nav">${navItems().map(([k,i])=>`<a data-act="go" data-arg="${k}" id="nav_${k}">${ic(i)}<span>${esc(t('nav_'+k))}</span></a>`).join('')}</nav>
    <div class="side-foot"><div class="me"><div class="avatar">${esc((S.me.FullName||S.me.Username||'?').trim().charAt(0).toUpperCase())}</div><div style="min-width:0"><b>${esc(S.me.FullName)}</b><small>${esc(t('r_'+S.me.Role))}</small></div></div>
-   <div class="footrow">${langSw()}<span title="UI 2026-11-04b">${t('version')} ${esc(S.version)} · UI 12-25a${sbMode()?' · SQL':''}</span></div></div></aside>
+   <div class="footrow">${langSw()}<span title="UI 2026-11-04b">${t('version')} ${esc(S.version)} · UI 12-25b${sbMode()?' · SQL':''}</span></div></div></aside>
    <div class="main"><div class="top"><button class="burger" data-act="toggleSide">${ic('menu',24)}</button><span class="pgic" id="pageIc"></span><div class="ttl"><h1 id="pageTitle"></h1><div class="sub" id="pageSub"></div></div>
    <button class="iconbtn" data-act="toggleSnd" id="sndBtn" title="${LX('ສຽງ','Sound')}">${ic(KFX.sound().on?'vol':'mute')}</button><button class="iconbtn" data-act="toggleTheme" title="Theme">${ic(S.theme==='light'?'moon':'sun')}</button><button class="btn" data-act="logout">${ic('out',16)}<span>${t('signOut')}</span></button></div>
    <div class="content" id="page"></div></div></div>`;
@@ -2253,7 +2253,7 @@ async function xlAll(){const fn='KGS_HR_All_Data_'+todayStr()+'.xlsx';
     {const r=raw('Settings');add(t('nav_settings'),r.h,r.rows);}
     {const r=raw('AuditLog');add(t('auditLog'),r.h,r.rows);}
     {const r=raw('DuplicateReview',['RawData']);add(t('xa_dup'),r.h,r.rows);}
-    const head=[[t('xa_title')],[companyName()],[t('xl_made'),fmtD(todayStr())+' '+new Date().toTimeString().slice(0,5)+' · '+(S.me?S.me.FullName||S.me.Username:'')],[t('version'),(S.version||'')+' · UI 12-25a'],[],
+    const head=[[t('xa_title')],[companyName()],[t('xl_made'),fmtD(todayStr())+' '+new Date().toTimeString().slice(0,5)+' · '+(S.me?S.me.FullName||S.me.Username:'')],[t('version'),(S.version||'')+' · UI 12-25b'],[],
       [t('xa_sheet'),t('xa_rows')],...toc,[],[t('xa_note1')],[t('xa_note2')],[t('xa_note3')]];
     const ws=XLSX.utils.aoa_to_sheet(head);ws['!cols']=[{wch:44},{wch:30}];XS.kv(ws);XLSX.utils.book_append_sheet(wb,ws,t('xa_toc').slice(0,31));
     wb.SheetNames.unshift(wb.SheetNames.pop());
@@ -4200,7 +4200,7 @@ function tblRefresh(id){
 Object.assign(H,dormActions(),billActions());
 /* ----- lucky draw: hands ID, name and group of current employees to lucky-draw.html through this browser only; nothing is written to the database ----- */
 function pageLucky(){
-  const L=curEmps().map(e=>({id:e.EmployeeID,name:e.NameLA||e.NameEN||e.EmployeeID,group:e.ServiceType||e.Division||LX('ອື່ນໆ','Other')}));
+  const L=curEmps().map(e=>({id:e.EmployeeID,name:e.NameLA||e.NameEN||e.EmployeeID,en:e.NameEN||'',group:e.ServiceType||e.Division||LX('ອື່ນໆ','Other')}));
   const G={};L.forEach(p=>G[p.group]=(G[p.group]||0)+1);
   $('#page').innerHTML=`<div class="card" style="max-width:820px"><h3>🎁 ${LX('ຈັບສະຫຼາກງານລ້ຽງປີໃໝ່ 2027','New Year 2027 lucky draw')}</h3>
    <p>${LX('ພະນັກງານທີ່ຍັງເຮັດວຽກ','Current employees')}: <b style="font-size:26px" id="luckyN">${L.length}</b> ${LX('ຄົນ','people')}</p>
